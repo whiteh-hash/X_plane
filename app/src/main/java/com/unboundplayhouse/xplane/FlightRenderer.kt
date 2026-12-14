@@ -32,6 +32,8 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
     private val mvp = FloatArray(16)
     private var cubeBuffer: FloatBuffer? = null
     private var lastFrameNanos = 0L
+    private var metricsWindowStart = 0L
+    private var metricsFrames = 0
     private var drawingAircraft = false
     private var drawingWorld = false
 
@@ -133,6 +135,17 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         val dt = if (lastFrameNanos == 0L) 0.016f else ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
         lastFrameNanos = now
         flight.update(dt)
+        metricsFrames++
+        if(metricsWindowStart==0L) metricsWindowStart=now
+        val metricsElapsed=now-metricsWindowStart
+        if(metricsElapsed>=1_000_000_000L) {
+            flight.renderFps=(metricsFrames*1_000_000_000L/metricsElapsed).toInt()
+            val runtime=Runtime.getRuntime()
+            flight.heapUsedMb=((runtime.totalMemory()-runtime.freeMemory())/1_048_576L).toInt()
+            flight.frameTimeMs=if(flight.renderFps>0) 1000/flight.renderFps else 0
+            metricsFrames=0
+            metricsWindowStart=now
+        }
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         if (flight.cameraMode == 1) {
             Matrix.setLookAtM(view,0,0f,0.34f,0.72f,0f,0.30f,24f,0f,1f,0f)
