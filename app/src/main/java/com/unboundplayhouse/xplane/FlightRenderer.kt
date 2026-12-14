@@ -4,6 +4,7 @@ import android.content.Context
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
+import android.util.Log
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -113,10 +114,20 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         Matrix.setLookAtM(view, 0, 0f, 3.0f, 8.5f, 0f, 0f, 0f, 0f, 1f, 0f)
         activeAircraftModel = null
         loadedAircraftIndex = -1
-        terminalModel = try { GlbModel(context,"aircraft/airport-terminal.glb") } catch (_:Exception) { null }
-        towerModel = try { GlbModel(context,"aircraft/airport-control-tower.glb") } catch (_:Exception) { null }
-        palmTreeModel = try { GlbModel(context,"aircraft/palm-tree.glb") } catch (_:Exception) { null }
-        cockpitModel = try { GlbModel(context,"aircraft/airliner-cockpit.glb") } catch (_:Exception) { null }
+        val modelResults = mutableListOf<String>()
+        fun loadStatic(label:String,path:String):GlbModel? = try {
+            GlbModel(context,path).also { modelResults += label + ": OK" }
+        } catch (error:Throwable) {
+            val message = label + ": " + error.javaClass.simpleName + " " + (error.message ?: "no details")
+            modelResults += message
+            Log.e("XPlaneAssets",message,error)
+            null
+        }
+        terminalModel = loadStatic("TERMINAL","aircraft/airport-terminal.glb")
+        towerModel = loadStatic("TOWER","aircraft/airport-control-tower.glb")
+        palmTreeModel = loadStatic("PALM","aircraft/palm-tree.glb")
+        cockpitModel = loadStatic("COCKPIT","aircraft/airliner-cockpit.glb")
+        flight.modelDiagnostics = modelResults.joinToString(" | ")
     }
 
     private fun compile(type: Int, source: String): Int {
@@ -176,7 +187,17 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
                     2 -> "aircraft/commercial-passenger-airliner.glb"
                     else -> "aircraft/regional-jet-airliner.glb"
                 }
-                activeAircraftModel=try { GlbModel(context,assetPath) } catch (_:Exception) { null }
+                activeAircraftModel=try {
+                    GlbModel(context,assetPath).also {
+                        flight.modelDiagnostics = flight.modelDiagnostics + " | AIRCRAFT: OK"
+                        Log.i("XPlaneAssets","Loaded " + assetPath)
+                    }
+                } catch (error:Throwable) {
+                    val message="AIRCRAFT: " + error.javaClass.simpleName + " " + (error.message ?: "no details")
+                    flight.modelDiagnostics = flight.modelDiagnostics + " | " + message
+                    Log.e("XPlaneAssets","Failed to load " + assetPath + ": " + message,error)
+                    null
+                }
                 loadedAircraftIndex=aircraftIndex
             }
             val model=activeAircraftModel
