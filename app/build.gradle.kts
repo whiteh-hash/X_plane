@@ -40,7 +40,9 @@ val downloadAircraftModels by tasks.registering {
         "high-wing-bush-plane.glb" to "https://cdn.mint.gg/owned-artifacts/bb1f5617d524125352d09a9f1883c434d0cd2de45f6b2ed1c8b3ee44b00ee15b",
         "vintage-propeller-airliner.glb" to "https://cdn.mint.gg/owned-artifacts/c73797aee6aa7ff82ee4f60dd23307197a4efd1f97f509e2fd9b7d53f19748ca",
         "commercial-passenger-airliner.glb" to "https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc",
-        "regional-jet-airliner.glb" to "https://cdn.mint.gg/owned-artifacts/fcbe275fef6c1ee96aa19c4251de4fb5fe7a9689a9b40f5948b271a5ba278cc7"
+        "regional-jet-airliner.glb" to "https://cdn.mint.gg/owned-artifacts/fcbe275fef6c1ee96aa19c4251de4fb5fe7a9689a9b40f5948b271a5ba278cc7",
+        "airport-terminal.glb" to "https://cdn.mint.gg/owned-artifacts/3ff748b22f7e8c63afecdd97421bcf81c8d9490cd3100fcbd8b06037a730db85",
+        "airport-control-tower.glb" to "https://cdn.mint.gg/owned-artifacts/c9c9b1b9a43743bdd6a8a2b709f1251912cc5521fe824a6c489f9c107366b5d4"
     )
     val modelFiles = models.map { layout.projectDirectory.file("src/main/assets/aircraft/" + it.first) }
     outputs.files(modelFiles)
