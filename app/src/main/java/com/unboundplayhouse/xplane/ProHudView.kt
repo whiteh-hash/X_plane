@@ -56,7 +56,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         drawButton(canvas,w-188f,h-52f,65f,28f,if(flight.selectedAircraft==0) "GEAR FIXED" else if(flight.gearDown) "GEAR DN" else "GEAR UP")
         drawButton(canvas,w-116f,h-52f,98f,28f,if(flight.paused) "RESUME" else "PAUSE")
         text(canvas, "ENGINE POWER", w-255f, 34f, 9f, amber, true)
-        text(canvas, "THRUST  " + flight.enginePercent + "%   WIND " + flight.windDirectionDegrees.toInt() + "°/" + flight.windSpeedKnots.toInt() + "kt, w-255f, 49f, 9f, Color.WHITE)
+        text(canvas, "THRUST  " + flight.enginePercent + "%   WIND " + flight.windDirectionDegrees.toInt() + "°/" + flight.windSpeedKnots.toInt() + "kt", w-255f, 49f, 9f, Color.WHITE)
         if (flight.stallWarning) text(canvas, "STALL  /  INCREASE SPEED", w-255f, 64f, 9f, Color.RED, true)
         if (flight.overspeedWarning) text(canvas, "OVERSPEED", w-255f, 76f, 9f, Color.RED, true)
         if (flight.crash || flight.missionComplete) {
