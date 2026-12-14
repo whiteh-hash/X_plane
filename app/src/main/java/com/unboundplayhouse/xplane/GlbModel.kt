@@ -131,6 +131,11 @@ class GlbModel(context: Context, assetPath: String) {
         } catch (_:Exception) { 0 }
     }
 
+    fun release() {
+        if(textureId!=0) GLES30.glDeleteTextures(1,intArrayOf(textureId),0)
+        GLES30.glDeleteProgram(program)
+    }
+
     fun draw(flight:FlightState,view:FloatArray,projection:FloatArray) {
         GLES30.glUseProgram(program)
         Matrix.setIdentityM(modelMatrix,0)
