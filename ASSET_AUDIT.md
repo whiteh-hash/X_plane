@@ -1,6 +1,6 @@
 # Asset audit — X_plane
 
-Status: candidate inventory, not yet integrated into the APK. No asset is considered integrated until the binary is present in the repository, the runtime loader draws it, and an Android build verifies it.
+Status: six CC0 GLB assets are wired into the Android build and runtime loader. The build downloads them from their original public-domain sources; successful CI packaging is the verification gate.
 
 ## License gate
 
@@ -11,6 +11,7 @@ Only assets with an explicit CC0/public-domain or compatible permissive license 
 | Priority | Asset | Source | Format / weight | License | Intended use |
 |---|---|---|---|---|---|
 | P0 | Commercial Passenger Airliner | https://mint.gg/free-3d-models/commercial-passenger-airliner | GLB, 1.9 MB, 19,904 triangles, 3 embedded textures | CC0 1.0 | Primary passenger jet |
+| P1 | High Wing Bush Plane | https://mint.gg/free-3d-models/high-wing-bush-plane | GLB, 2.0 MB, 19,406 triangles, 3 embedded textures | CC0 1.0 | Single-engine bush aircraft |
 | P1 | Regional Jet Airliner | https://mint.gg/free-3d-models/regional-jet-airliner | GLB, approx. 1.8 MB, 19,764 triangles | CC0 1.0 | Regional aircraft |
 | P1 | Vintage Propeller Airliner | https://mint.gg/free-3d-models/vintage-propeller-airliner | GLB, approx. 1.9 MB, 19,366 triangles | CC0 1.0 | Propeller aircraft |
 
@@ -49,7 +50,7 @@ The models contain embedded textures. The custom Android glTF 2.0 loader reads p
 
 - The current Android renderer is custom OpenGL ES 3.0 with a minimal glTF 2.0 GLB loader for the bundled static meshes.
 - Do not put a GLB into assets and claim it is in-game without a parser and a visible render path.
-- Preferred next technical step: integrate a small, audited glTF 2.0 runtime or convert source GLBs offline to a compact indexed mesh + KTX2/PNG textures. Preserve CC0 notices and original source metadata.
+- Next technical step: add LODs, mesh instancing and texture-resolution controls while preserving CC0 source metadata.
 - Keep texture resolution and mip levels appropriate for 2–3 GB RAM devices; use LODs and frustum culling before adding multiple aircraft and airport props.
 - Terrain should use locally bundled elevation/heightmap and hand-authored or CC0 texture layers. No runtime map API dependency.
 
@@ -57,8 +58,8 @@ The models contain embedded textures. The custom Android glTF 2.0 loader reads p
 
 - Haiti outline: Natural Earth 1:50m country geometry, public domain, sourced from https://github.com/AshKyd/geojson-regions/blob/master/public/countries/50m/HTI.geojson. A simplified mainland coordinate ring is now bundled in `HaitiMapData.kt` and used by the HUD. It is a country-scale outline, not survey-grade boundary data.
 
-Initial mission: MTPP Toussaint Louverture International Airport (Port-au-Prince) to MTCH Hugo Chávez International Airport (Cap-Haïtien). Map labels should use real Haitian place names; the current HUD polygon is only a placeholder and must be replaced by a verified Haiti outline and geographically positioned route data.
+Initial mission: MTPP Toussaint Louverture International Airport (Port-au-Prince) to MTCH Hugo Chávez International Airport (Cap-Haïtien). The HUD now draws the Natural Earth Haiti outline with geographic positions for Port-au-Prince, Cap-Haïtien, Gonaïves, Jacmel and Les Cayes. The route marker follows simulated distance; it is not yet a GPS-grade moving map.
 
 ## Audit result
 
-Candidate discovery is complete for the first aircraft and airport set. Runtime compatibility and binary integration are still pending. The current procedural OpenGL boxes are not a substitute for the above assets.
+The six listed GLB models are connected to the runtime asset path. Runway, terrain and vegetation are still procedural, and all imported aircraft are static meshes without animated control surfaces. Build and runtime-device verification remain required.
