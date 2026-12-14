@@ -37,6 +37,7 @@ class FlightState {
         headingDegrees = (headingDegrees + roll * dt * 18f + 360f) % 360f
         distanceMeters += speedMps * dt
         phase = when {
+            distanceMeters >= 130000f && altitudeFeet < 1800f -> "ARRIVED  /  CAP-HAÏTIEN"
             altitudeFeet > 80f -> if (verticalSpeed < -180f) "DESCENDING" else "AIRBORNE"
             indicatedAirspeed > 35f -> "TAKEOFF ROLL"
             else -> "PARKED"
