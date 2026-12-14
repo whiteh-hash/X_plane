@@ -88,7 +88,7 @@ class FlightState {
             verticalSpeedMps = 0f
             altitudeMeters = 0f
             groundRollMeters += speedMps*dt
-            if (speedMps > stallSpeed*1.22f && pitchInput > 0.10f && (!gearDown || selectedAircraft == 0)) {
+            if (speedMps > stallSpeed*1.22f && pitchInput > 0.10f) {
                 onGround = false
                 phase = "INITIAL CLIMB"
                 verticalSpeedMps = 2.2f
