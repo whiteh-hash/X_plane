@@ -28,11 +28,12 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         text(canvas, "IAS     " + flight.indicatedAirspeed.toInt() + " kt       ALT   " + flight.altitudeFeet.toInt() + " ft", 34f, 64f, 17f, Color.WHITE, true)
         text(canvas, "HDG   " + flight.headingDegrees.toInt() + "°      VS   " + flight.verticalSpeed.toInt() + " ft/min", 34f, 86f, 13f, Color.LTGRAY)
         text(canvas, flight.phase, 374f, 39f, 12f, amber, true)
-        drawPanel(canvas, w-258f, 16f, w-18f, 204f)
+        drawPanel(canvas, w-258f, 16f, w-18f, 220f)
         text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
         text(canvas, "MTPP  →  MTCH", w-242f, 51f, 9f, amber, true)
         drawHaitiMap(canvas, w-242f, 55f, 205f, 130f)
         text(canvas, "PAP  →  CAP-HAÏTIEN  " + (flight.distanceMeters/130000f*100f).toInt().coerceIn(0,100) + "%", w-242f, 202f, 10f, Color.LTGRAY)
+        drawButton(canvas,w-112f,184f,88f,25f,if(flight.cameraMode==0) "CAM: EXT" else "CAM: COCKPIT")
         drawPanel(canvas, w/2-92f, 18f, w/2+92f, 78f)
         text(canvas, "ATTITUDE  /  FLIGHT DIRECTOR", w/2-78f, 38f, 10f, cyan, true)
         drawHorizon(canvas, w/2, 59f)
@@ -54,7 +55,14 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         drawButton(canvas,w-188f,h-52f,65f,28f,if(flight.gearDown) "GEAR DN" else "GEAR UP")
         drawButton(canvas,w-116f,h-52f,98f,28f,if(flight.paused) "RESUME" else "PAUSE")
         text(canvas, "ENGINE POWER", w-255f, 34f, 9f, amber, true)
-        text(canvas, "ENG 1  92%     ENG 2  92%", w-255f, 49f, 9f, Color.WHITE)
+        text(canvas, "THRUST  " + flight.enginePercent + "%     FLAPS  " + flight.flapSetting, w-255f, 49f, 9f, Color.WHITE)
+        if (flight.stallWarning) text(canvas, "STALL  /  INCREASE SPEED", w-255f, 64f, 9f, Color.RED, true)
+        if (flight.overspeedWarning) text(canvas, "OVERSPEED", w-255f, 76f, 9f, Color.RED, true)
+        if (flight.crash || flight.missionComplete) {
+            drawPanel(canvas,w/2-180f,h/2-54f,w/2+180f,h/2+54f)
+            text(canvas,if(flight.crash) "FLIGHT INCIDENT" else "MISSION COMPLETE",w/2-145f,h/2-8f,22f,if(flight.crash) Color.RED else cyan,true)
+            text(canvas,"LANDING SCORE  " + flight.landingScore + " / 100",w/2-95f,h/2+25f,13f,Color.WHITE,true)
+        }
         canvas.restoreToCount(save)
     }
 
@@ -133,7 +141,7 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         val w = width / scale
         val h = height / scale
         if (event.action == MotionEvent.ACTION_DOWN) {
-            if (y > h-58f && x > w-278f) {
+            if (y in 175f..218f && x > w-125f) {\n                flight.cameraMode = (flight.cameraMode+1)%2\n            } else if (y > h-58f && x > w-278f) {
                 when {
                     x > w-140f -> flight.paused = !flight.paused
                     x > w-205f -> flight.gearDown = !flight.gearDown
