@@ -201,7 +201,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
                 loadedAircraftIndex=aircraftIndex
             }
             val model=activeAircraftModel
-            if(model!=null) model.draw(flight,view,projection) else drawAircraft()
+            if(model!=null) model.draw(flight,view,projection) else Log.e("XPlaneAssets","Aircraft mesh unavailable; refusing to draw the geometric placeholder")
         } else {
             cockpitModel?.drawCockpit(view,projection)
         }
@@ -320,26 +320,21 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         if (terminalModel != null) {
             terminalModel?.drawStatic(flight,view,projection,terminalX,groundY,-27f,15f)
         } else {
-            drawBox(terminalX,groundY+0.65f,-27f,9f,1.2f,7f,floatArrayOf(0.68f,0.72f,0.75f,1f))
-            drawBox(terminalX,groundY+1.35f,-27f,9.2f,0.25f,7.2f,floatArrayOf(0.24f,0.31f,0.38f,1f))
+            Log.e("XPlaneAssets","Airport terminal mesh unavailable; no cardboard substitute will be drawn")
         }
         if (towerModel != null) {
             towerModel?.drawStatic(flight,view,projection,towerX,groundY,-20f,4.5f)
         } else {
-            drawBox(towerX,groundY+1.8f,-20f,1.5f,3.6f,1.5f,floatArrayOf(0.72f,0.74f,0.76f,1f))
-            drawBox(towerX,groundY+3.8f,-20f,2f,0.45f,2f,floatArrayOf(0.18f,0.55f,0.68f,1f))
+            Log.e("XPlaneAssets","Airport tower mesh unavailable; no cardboard substitute will be drawn")
         }
         restoreCubeProgramAndBuffers()
-        drawBox(11f, groundY+0.7f, -28f, 9f, 1.4f, 8f, floatArrayOf(0.64f,0.67f,0.69f,1f))
-        drawBox(11f, groundY+1.48f, -28f, 9.2f, 0.18f, 8.2f, floatArrayOf(0.20f,0.28f,0.35f,1f))
         for (i in 0..7) {
             val tx = if (i%2==0) -25f else 25f
             val tz = -10f - (i/2)*9f
             if(palmTreeModel!=null) {
                 palmTreeModel?.drawStatic(flight,view,projection,tx,groundY,tz,3.0f,(i*37f)%360f)
             } else {
-                drawBox(tx,groundY+0.7f,tz,0.32f,1.4f,0.32f,floatArrayOf(0.31f,0.20f,0.12f,1f))
-                drawBox(tx,groundY+1.65f,tz,1.5f,1.4f,1.5f,floatArrayOf(0.08f,0.35f,0.19f,1f))
+                Log.e("XPlaneAssets","Palm tree mesh unavailable at instance " + i)
             }
         }
         restoreCubeProgramAndBuffers()
