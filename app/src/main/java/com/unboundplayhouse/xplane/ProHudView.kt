@@ -9,7 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import kotlin.math.min
 
-class ProHudView(context: Context, private val flight: FlightState) : View(context) {
+class ProHudView(context: Context, private val flight: FlightState, private val audio: FlightAudio? = null) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val cyan = Color.rgb(57, 220, 232)
     private val amber = Color.rgb(255, 177, 55)
@@ -19,6 +19,7 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         postInvalidateDelayed(33)
+        audio?.update(flight.throttle,flight.stallWarning,flight.overspeedWarning)
         val s = min(width / 960f, height / 540f)
         val save = canvas.save()
         canvas.scale(s, s)
