@@ -58,7 +58,7 @@ The models contain embedded textures. The custom Android glTF 2.0 loader reads p
 
 - Haiti outline: Natural Earth 1:50m country geometry, public domain, sourced from https://github.com/AshKyd/geojson-regions/blob/master/public/countries/50m/HTI.geojson. A simplified mainland coordinate ring is now bundled in `HaitiMapData.kt` and used by the HUD. It is a country-scale outline, not survey-grade boundary data.
 
-Initial mission: MTPP Toussaint Louverture International Airport (Port-au-Prince) to MTCH Hugo Chávez International Airport (Cap-Haïtien). The HUD now draws the Natural Earth Haiti outline with geographic positions for Port-au-Prince, Cap-Haïtien, Gonaïves, Jacmel and Les Cayes. The route marker follows simulated distance; it is not yet a GPS-grade moving map.
+Selectable routes: MTPP Port-au-Prince to MTCH Cap-Haïtien, MTJA Jacmel and MTCA Les Cayes. The HUD draws the Natural Earth Haiti outline with geographic positions for Port-au-Prince, Cap-Haïtien, Gonaïves, Jacmel and Les Cayes. Route marker and destination airport scenery respond to the selected mission; this is not a GPS-grade moving map.
 
 ## Audit result
 
