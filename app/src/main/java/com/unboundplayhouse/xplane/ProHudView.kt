@@ -34,6 +34,9 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         drawPanel(canvas, w/2-92f, 18f, w/2+92f, 78f)
         text(canvas, "ATTITUDE  /  FLIGHT DIRECTOR", w/2-78f, 38f, 10f, cyan, true)
         drawHorizon(canvas, w/2, 59f)
+        drawTape(canvas, w/2-286f, h/2-78f, "IAS", flight.indicatedAirspeed.toInt(), "KT")
+        drawTape(canvas, w/2+224f, h/2-78f, "ALT", flight.altitudeFeet.toInt(), "FT")
+        drawHeadingRibbon(canvas, w/2, 118f, flight.headingDegrees.toInt())
         drawPanel(canvas, 18f, h-112f, 218f, h-18f)
         text(canvas, "FLIGHT CONTROLS", 32f, h-88f, 12f, cyan, true)
         drawButton(canvas, 32f, h-73f, 82f, 48f, "PITCH")
@@ -63,6 +66,29 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         p.color=amber; p.style=Paint.Style.STROKE; p.strokeWidth=1f; c.drawRoundRect(x,y,x+w,y+h,7f,7f,p); p.style=Paint.Style.FILL
         p.color=Color.WHITE; p.textSize=10f; p.typeface=android.graphics.Typeface.DEFAULT_BOLD
         c.drawText(label,x+8f,y+h/2+4f,p)
+    }
+    private fun drawTape(c:Canvas,x:Float,y:Float,label:String,value:Int,unit:String) {
+        drawPanel(c,x,y,x+62f,y+158f)
+        text(c,label,x+12f,y+19f,10f,cyan,true)
+        p.color=Color.WHITE; p.strokeWidth=1f
+        for(i in -3..3) {
+            val yy=y+42f+i*15f
+            c.drawLine(x+42f,yy,x+55f,yy,p)
+        }
+        p.color=amber; c.drawRect(x+4f,y+78f,x+58f,y+102f,p)
+        p.color=Color.rgb(7,20,32); c.drawRect(x+6f,y+80f,x+56f,y+100f,p)
+        text(c,value.toString(),x+9f,y+95f,13f,Color.WHITE,true)
+        text(c,unit,x+15f,y+137f,9f,Color.LTGRAY)
+    }
+    private fun drawHeadingRibbon(c:Canvas,cx:Float,y:Float,heading:Int) {
+        drawPanel(c,cx-116f,y,cx+116f,y+29f)
+        val marks=listOf(-2,-1,0,1,2)
+        marks.forEach { offset ->
+            val deg=(heading+offset*10+360)%360
+            val label=when(deg/10){0->"N";9->"E";18->"S";27->"W";else->deg.toString()}
+            text(c,label,cx+offset*42f-5f,y+19f,10f,if(offset==0) amber else Color.WHITE,true)
+        }
+        p.color=amber; c.drawCircle(cx,y+3f,3f,p)
     }
     private fun drawHorizon(c:Canvas,cx:Float,cy:Float) {
         p.color=Color.WHITE; p.style=Paint.Style.STROKE; p.strokeWidth=1.4f
