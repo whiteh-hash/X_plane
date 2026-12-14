@@ -13,6 +13,8 @@ import javax.microedition.khronos.opengles.GL10
 class FlightRenderer(private val context: Context, private val flight: FlightState) : GLSurfaceView.Renderer {
     private var activeAircraftModel: GlbModel? = null
     private var loadedAircraftIndex = -1
+    private var terminalModel: GlbModel? = null
+    private var towerModel: GlbModel? = null
     private var program = 0
     private var positionHandle = 0
     private var colorHandle = 0
@@ -107,6 +109,8 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         Matrix.setLookAtM(view, 0, 0f, 3.0f, 8.5f, 0f, 0f, 0f, 0f, 1f, 0f)
         activeAircraftModel = null
         loadedAircraftIndex = -1
+        terminalModel = try { GlbModel(context,"aircraft/airport-terminal.glb") } catch (_:Exception) { null }
+        towerModel = try { GlbModel(context,"aircraft/airport-control-tower.glb") } catch (_:Exception) { null }
     }
 
     private fun compile(type: Int, source: String): Int {
@@ -232,6 +236,17 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,cubeNormals)
     }
 
+    private fun restoreCubeProgramAndBuffers() {
+        GLES30.glUseProgram(program)
+        val vertices=cubeBuffer ?: return
+        val normals=normalBuffer ?: return
+        vertices.position(0); normals.position(0)
+        GLES30.glEnableVertexAttribArray(positionHandle)
+        GLES30.glEnableVertexAttribArray(normalHandle)
+        GLES30.glVertexAttribPointer(positionHandle,3,GLES30.GL_FLOAT,false,12,vertices)
+        GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normals)
+    }
+
     private fun drawScenery() {
         drawingWorld = true
         val groundY = -1.7f
@@ -245,10 +260,19 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
             val z = -36f + i*7.5f + scroll
             drawBox(0f, groundY+0.18f, z, 0.24f, 0.025f, 3.1f, floatArrayOf(0.96f,0.96f,0.91f,1f))
         }
-        drawBox(-10f, groundY+0.65f, -24f, 8f, 1.2f, 7f, floatArrayOf(0.68f,0.72f,0.75f,1f))
-        drawBox(-10f, groundY+1.35f, -24f, 8.2f, 0.25f, 7.2f, floatArrayOf(0.24f,0.31f,0.38f,1f))
-        drawBox(-16f, groundY+0.8f, -20f, 1.5f, 1.6f, 1.5f, floatArrayOf(0.72f,0.74f,0.76f,1f))
-        drawBox(-16f, groundY+1.8f, -20f, 2.0f, 0.45f, 2.0f, floatArrayOf(0.18f,0.55f,0.68f,1f))
+        if (terminalModel != null) {
+            terminalModel?.drawStatic(flight,view,projection,-18f,groundY,-27f,15f)
+        } else {
+            drawBox(-18f,groundY+0.65f,-27f,9f,1.2f,7f,floatArrayOf(0.68f,0.72f,0.75f,1f))
+            drawBox(-18f,groundY+1.35f,-27f,9.2f,0.25f,7.2f,floatArrayOf(0.24f,0.31f,0.38f,1f))
+        }
+        if (towerModel != null) {
+            towerModel?.drawStatic(flight,view,projection,-32f,groundY,-20f,4.5f)
+        } else {
+            drawBox(-32f,groundY+1.8f,-20f,1.5f,3.6f,1.5f,floatArrayOf(0.72f,0.74f,0.76f,1f))
+            drawBox(-32f,groundY+3.8f,-20f,2f,0.45f,2f,floatArrayOf(0.18f,0.55f,0.68f,1f))
+        }
+        restoreCubeProgramAndBuffers()
         drawBox(11f, groundY+0.7f, -28f, 9f, 1.4f, 8f, floatArrayOf(0.64f,0.67f,0.69f,1f))
         drawBox(11f, groundY+1.48f, -28f, 9.2f, 0.18f, 8.2f, floatArrayOf(0.20f,0.28f,0.35f,1f))
         for (i in 0..7) {
