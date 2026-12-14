@@ -36,7 +36,7 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         drawButton(canvas,w-112f,184f,88f,25f,if(flight.cameraMode==0) "CAM: EXT" else "CAM: COCKPIT")
         drawPanel(canvas, w/2-92f, 18f, w/2+92f, 78f)
         text(canvas, "ATTITUDE  /  FLIGHT DIRECTOR", w/2-78f, 38f, 10f, cyan, true)
-        drawHorizon(canvas, w/2, 59f)
+        drawHorizon(canvas, w/2, 59f, flight.pitch, flight.roll)
         drawTape(canvas, w/2-286f, h/2-78f, "IAS", flight.indicatedAirspeed.toInt(), "KT")
         drawTape(canvas, w/2+224f, h/2-78f, "ALT", flight.altitudeFeet.toInt(), "FT")
         drawHeadingRibbon(canvas, w/2, 118f, flight.headingDegrees.toInt())
@@ -103,10 +103,19 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         }
         p.color=amber; c.drawCircle(cx,y+3f,3f,p)
     }
-    private fun drawHorizon(c:Canvas,cx:Float,cy:Float) {
-        p.color=Color.WHITE; p.style=Paint.Style.STROKE; p.strokeWidth=1.4f
-        c.drawCircle(cx,cy,13f,p); c.drawLine(cx-24f,cy,cx-8f,cy,p); c.drawLine(cx+8f,cy,cx+24f,cy,p)
-        p.color=amber; c.drawLine(cx-7f,cy,cx+7f,cy,p); p.style=Paint.Style.FILL
+    private fun drawHorizon(c:Canvas,cx:Float,cy:Float,pitch:Float,roll:Float) {
+        val save=c.save()
+        c.rotate(Math.toDegrees(roll.toDouble()).toFloat(),cx,cy)
+        val horizonY=cy+(pitch*28f).coerceIn(-24f,24f)
+        p.color=Color.WHITE; p.style=Paint.Style.STROKE; p.strokeWidth=1.2f
+        c.drawLine(cx-37f,horizonY,cx-9f,horizonY,p)
+        c.drawLine(cx+9f,horizonY,cx+37f,horizonY,p)
+        c.drawLine(cx-24f,horizonY-8f,cx-15f,horizonY-8f,p)
+        c.drawLine(cx+15f,horizonY-8f,cx+24f,horizonY-8f,p)
+        p.color=amber; p.strokeWidth=2f
+        c.drawCircle(cx,cy,3f,p); c.drawLine(cx-8f,cy,cx+8f,cy,p)
+        c.restoreToCount(save)
+        p.style=Paint.Style.FILL
     }
     private fun drawHaitiMap(c: Canvas, x: Float, y: Float, w: Float, h: Float) {
         val mapLeft=x+12f
