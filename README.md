@@ -1,25 +1,35 @@
-# XPlane — Haiti Flight Simulator
+# X_plane — Haiti Flight Simulator
 
-Android-native flight-simulator prototype by Unbound Playhouse.
+Android-native flight-simulator game prototype by Unbound Playhouse.
 
-## Current implementation
-- Kotlin Android application, landscape orientation.
-- OpenGL ES 3.0 renderer with procedural aircraft and scene geometry.
-- Professional avionics HUD overlay (airspeed, altitude, heading, vertical speed, throttle, flaps, gear, artificial horizon and Haiti-shaped navigation display).
-- Touch flight controls and a basic flight-state model.
-- No Unity, Godot, paid SDK, API key or cloud runtime dependency.
+## Playable prototype
+- Kotlin Android application, landscape orientation, minimum Android API 23.
+- OpenGL ES 3.0 renderer with a reusable cube mesh to avoid per-object/per-frame geometry allocation.
+- Third-person passenger jet with fuselage, cockpit glazing, wings, engines and retractable landing gear.
+- Procedural runway, apron, terminal, control tower, tropical tree clusters and distant ridgelines.
+- Flight dynamics: throttle, acceleration, drag, airspeed, lift, pitch, roll, heading, altitude and vertical speed.
+- Touch flight controls for pitch, bank, throttle, flaps, landing gear and pause.
+- Professional-style avionics HUD with live IAS, ALT, HDG, vertical speed, attitude, heading tape, engine/throttle status and flight phase.
+- Haiti-shaped navigation display with Port-au-Prince to Cap-Haïtien route progress and Haitian place labels.
+- Initial route objective: depart MTPP (Port-au-Prince) and navigate toward MTCH (Cap-Haïtien).
 
-## Asset policy
-External aircraft, cockpit, airport, terrain and audio assets are **not considered integrated** until their exact downloadable files, formats, licenses and runtime compatibility have been verified. The first milestone uses procedural placeholder geometry to establish the rendering and HUD systems. Replace placeholders only with approved assets and retain attribution for CC-BY assets.
+## Controls
+- Hold PITCH UP to rotate nose up; hold PITCH DN to lower the nose.
+- Hold BANK L / BANK R to change heading.
+- Drag the throttle bar to adjust engine power.
+- Tap FLAPS to cycle flap settings.
+- Tap GEAR to retract/extend landing gear.
+- Tap PAUSE to pause/resume simulation.
+- Build takeoff speed, retract gear, pitch up and maintain a controlled climb.
 
 ## Build
 Open in Android Studio with JDK 17, or run:
 `gradle :app:assembleDebug`
 
-The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
+GitHub Actions workflow: `.github/workflows/android.yml` builds a debug APK and uploads it as an artifact when the workflow runs.
 
-## Performance targets
-2 GB RAM compatibility is a design target, not yet a verified device result. Renderer quality and scene complexity will be profiled on physical devices before making performance claims.
+## Asset and realism status
+This milestone is a playable procedural 3D foundation, not yet a photorealistic simulator. The airplane and environment are currently procedural geometry; external high-detail aircraft, cockpit, airport, terrain, vegetation, sound and PBR assets remain to be imported after exact files, formats, licenses and runtime compatibility are verified. No external paid service or API is required.
 
-## Milestone 0.1 — foundation
-The initial Android shell, ES 3.0 scene renderer, touch input surface, professional-style avionics HUD, Haiti-outline navigation panel and APK workflow are committed. These are functional foundations and procedural placeholders, not final sourced aircraft/environment assets. CI validation is pending.
+## Performance
+Geometry buffers are reused by the OpenGL renderer. Compatibility with 2 GB RAM devices is a target, not a verified performance claim. Frame time, thermal behavior and memory usage still require profiling on physical Android devices.
