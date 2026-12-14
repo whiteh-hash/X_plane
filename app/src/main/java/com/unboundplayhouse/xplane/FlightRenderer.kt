@@ -287,7 +287,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         }
         drawBox(0f,groundY+0.19f,-27f+scroll,0.18f,0.025f,7.5f,runwayWhite)
         drawBox(0f,groundY+0.19f,18f+scroll,0.18f,0.025f,7.5f,runwayWhite)
-        val arrivalAirport = flight.distanceMeters >= 110000f
+        val arrivalAirport = flight.routeProgress >= 0.85f
         val terminalX = if(arrivalAirport) 18f else -18f
         val towerX = if(arrivalAirport) 32f else -32f
         if (terminalModel != null) {
