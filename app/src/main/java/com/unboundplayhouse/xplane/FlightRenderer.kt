@@ -15,6 +15,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
     private var loadedAircraftIndex = -1
     private var terminalModel: GlbModel? = null
     private var towerModel: GlbModel? = null
+    private var palmTreeModel: GlbModel? = null
     private var program = 0
     private var positionHandle = 0
     private var colorHandle = 0
@@ -113,6 +114,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         loadedAircraftIndex = -1
         terminalModel = try { GlbModel(context,"aircraft/airport-terminal.glb") } catch (_:Exception) { null }
         towerModel = try { GlbModel(context,"aircraft/airport-control-tower.glb") } catch (_:Exception) { null }
+        palmTreeModel = try { GlbModel(context,"aircraft/palm-tree.glb") } catch (_:Exception) { null }
     }
 
     private fun compile(type: Int, source: String): Int {
@@ -306,13 +308,16 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         drawBox(11f, groundY+0.7f, -28f, 9f, 1.4f, 8f, floatArrayOf(0.64f,0.67f,0.69f,1f))
         drawBox(11f, groundY+1.48f, -28f, 9.2f, 0.18f, 8.2f, floatArrayOf(0.20f,0.28f,0.35f,1f))
         for (i in 0..7) {
-            val x = -34f + i*9f
-            drawBox(x, groundY+2.2f, -48f, 8f, 4.5f+(i%3), 7f, floatArrayOf(0.17f,0.34f,0.26f,1f))
-            val tx = if (i%2==0) -24f else 24f
-            val tz = -12f - i*5f
-            drawBox(tx, groundY+0.7f, tz, 0.32f, 1.4f, 0.32f, floatArrayOf(0.31f,0.20f,0.12f,1f))
-            drawBox(tx, groundY+1.65f, tz, 1.5f, 1.4f, 1.5f, floatArrayOf(0.08f,0.35f,0.19f,1f))
+            val tx = if (i%2==0) -25f else 25f
+            val tz = -10f - (i/2)*9f
+            if(palmTreeModel!=null) {
+                palmTreeModel?.drawStatic(flight,view,projection,tx,groundY,tz,3.0f,(i*37f)%360f)
+            } else {
+                drawBox(tx,groundY+0.7f,tz,0.32f,1.4f,0.32f,floatArrayOf(0.31f,0.20f,0.12f,1f))
+                drawBox(tx,groundY+1.65f,tz,1.5f,1.4f,1.5f,floatArrayOf(0.08f,0.35f,0.19f,1f))
+            }
         }
+        restoreCubeProgramAndBuffers()
         drawingWorld = false
     }
 
