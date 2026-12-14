@@ -136,31 +136,68 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
 
     private fun drawAircraft() {
         drawingAircraft = true
-        val fuselage = floatArrayOf(0.88f,0.91f,0.94f,1f)
+        val fuselage = floatArrayOf(0.90f,0.92f,0.94f,1f)
         val wing = floatArrayOf(0.78f,0.84f,0.90f,1f)
-        val blue = floatArrayOf(0.12f,0.32f,0.58f,1f)
-        val glass = floatArrayOf(0.035f,0.12f,0.19f,1f)
-        drawBox(0f, 0f, -0.05f, 0.48f, 0.42f, 3.35f, fuselage)
-        drawBox(0f, -0.015f, 1.48f, 0.34f, 0.30f, 0.95f, fuselage)
-        drawBox(0f, -0.02f, 1.88f, 0.20f, 0.18f, 0.34f, fuselage)
-        drawBox(0f, 0.18f, 1.35f, 0.34f, 0.12f, 0.50f, glass)
-        drawBox(0f, -0.12f, -1.20f, 0.52f, 0.20f, 0.85f, blue)
-        drawBox(0f, -0.03f, 0.1f, 7.2f, 0.12f, 1.05f, wing)
-        drawBox(0f, 0.27f, -1.38f, 2.45f, 0.08f, 0.58f, wing)
-        drawBox(0f, 0.34f, -1.53f, 0.13f, 0.78f, 0.56f, blue)
-        drawBox(-1.55f, -0.25f, -0.05f, 0.72f, 0.55f, 0.92f, blue)
-        drawBox(1.55f, -0.25f, -0.05f, 0.72f, 0.55f, 0.92f, blue)
-        drawBox(-1.55f, -0.25f, 0.42f, 0.54f, 0.34f, 0.14f, glass)
-        drawBox(1.55f, -0.25f, 0.42f, 0.54f, 0.34f, 0.14f, glass)
-        drawBox(-0.25f, -0.36f, -0.55f, 0.16f, 0.62f, 0.16f, floatArrayOf(0.24f,0.26f,0.29f,1f))
-        drawBox(0.25f, -0.36f, -0.55f, 0.16f, 0.62f, 0.16f, floatArrayOf(0.24f,0.26f,0.29f,1f))
-        if (flight.gearDown) {
-            drawBox(-1.28f, -0.48f, 0.15f, 0.12f, 0.55f, 0.12f, floatArrayOf(0.18f,0.19f,0.20f,1f))
-            drawBox(1.28f, -0.48f, 0.15f, 0.12f, 0.55f, 0.12f, floatArrayOf(0.18f,0.19f,0.20f,1f))
-            drawBox(0f, -0.48f, -1.25f, 0.12f, 0.48f, 0.12f, floatArrayOf(0.18f,0.19f,0.20f,1f))
+        val blue = floatArrayOf(0.10f,0.30f,0.57f,1f)
+        val glass = floatArrayOf(0.025f,0.10f,0.17f,1f)
+        val dark = floatArrayOf(0.17f,0.19f,0.22f,1f)
+        when (flight.selectedAircraft) {
+            0 -> { // single-engine high-wing trainer
+                drawBox(0f,0f,0f,.34f,.34f,3.25f,fuselage)
+                drawBox(0f,.04f,1.43f,.30f,.24f,.62f,fuselage)
+                drawBox(0f,.18f,1.10f,.29f,.16f,.58f,glass)
+                drawBox(0f,.48f,-.05f,7.6f,.10f,.72f,wing)
+                drawBox(0f,.30f,-1.34f,2.15f,.09f,.48f,wing)
+                drawBox(0f,.40f,-1.50f,.12f,.66f,.42f,blue)
+                drawBox(0f,0f,1.83f,.08f,.08f,.12f,dark)
+                drawBox(0f,0f,2.02f,.10f,.72f,.06f,amberColor())
+                drawBox(-.30f,-.34f,-.35f,.10f,.48f,.10f,dark)
+                drawBox(.30f,-.34f,-.35f,.10f,.48f,.10f,dark)
+            }
+            1 -> { // twin turboprop regional aircraft
+                drawBox(0f,0f,-.05f,.42f,.38f,3.45f,fuselage)
+                drawBox(0f,.05f,1.48f,.36f,.28f,.72f,fuselage)
+                drawBox(0f,.19f,1.20f,.34f,.12f,.52f,glass)
+                drawBox(0f,-.04f,.05f,8.0f,.12f,.92f,wing)
+                drawBox(0f,.26f,-1.40f,2.55f,.09f,.56f,wing)
+                drawBox(0f,.34f,-1.57f,.14f,.76f,.54f,blue)
+                for(side in listOf(-1f,1f)) {
+                    drawBox(side*2.05f,-.10f,.10f,.54f,.54f,.94f,blue)
+                    drawBox(side*2.05f,-.10f,.64f,.40f,.40f,.10f,dark)
+                    drawBox(side*2.05f,-.10f,.76f,.06f,.68f,.05f,wing)
+                }
+                if(flight.gearDown) {
+                    drawBox(-1.25f,-.43f,.18f,.12f,.48f,.12f,dark)
+                    drawBox(1.25f,-.43f,.18f,.12f,.48f,.12f,dark)
+                    drawBox(0f,-.43f,-1.20f,.12f,.42f,.12f,dark)
+                }
+            }
+            else -> { // twin-engine passenger jet
+                drawBox(0f,0f,-.05f,.48f,.42f,3.35f,fuselage)
+                drawBox(0f,-.015f,1.48f,.34f,.30f,.95f,fuselage)
+                drawBox(0f,-.02f,1.88f,.20f,.18f,.34f,fuselage)
+                drawBox(0f,.18f,1.35f,.34f,.12f,.50f,glass)
+                drawBox(0f,-.12f,-1.20f,.52f,.20f,.85f,blue)
+                drawBox(0f,-.03f,.1f,7.2f,.12f,1.05f,wing)
+                drawBox(0f,.27f,-1.38f,2.45f,.08f,.58f,wing)
+                drawBox(0f,.34f,-1.53f,.13f,.78f,.56f,blue)
+                drawBox(-1.55f,-.25f,-.05f,.72f,.55f,.92f,blue)
+                drawBox(1.55f,-.25f,-.05f,.72f,.55f,.92f,blue)
+                drawBox(-1.55f,-.25f,.42f,.54f,.34f,.14f,glass)
+                drawBox(1.55f,-.25f,.42f,.54f,.34f,.14f,glass)
+                drawBox(-.25f,-.36f,-.55f,.16f,.62f,.16f,dark)
+                drawBox(.25f,-.36f,-.55f,.16f,.62f,.16f,dark)
+                if(flight.gearDown) {
+                    drawBox(-1.28f,-.48f,.15f,.12f,.55f,.12f,dark)
+                    drawBox(1.28f,-.48f,.15f,.12f,.55f,.12f,dark)
+                    drawBox(0f,-.48f,-1.25f,.12f,.48f,.12f,dark)
+                }
+            }
         }
         drawingAircraft = false
     }
+
+    private fun amberColor() = floatArrayOf(0.92f,0.62f,0.12f,1f)
 
     private fun drawBox(x: Float, y: Float, z: Float, sx: Float, sy: Float, sz: Float, rgba: FloatArray) {
         Matrix.setIdentityM(model, 0)
