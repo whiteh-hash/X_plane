@@ -57,11 +57,18 @@ val downloadAircraftModels by tasks.registering {
                     URL(source).openStream().use { input ->
                         target.outputStream().use { output -> input.copyTo(output) }
                     }
-                    require(target.length() > 1_000_000L) { "Downloaded aircraft GLB is incomplete: " + name }
-                    logger.lifecycle("Downloaded CC0 aircraft model " + name + " (" + target.length() + " bytes)")
+                    require(target.length() > 1_000_000L) { "Downloaded GLB is incomplete: " + name }
+                    target.inputStream().use { input ->
+                        val header = ByteArray(12)
+                        require(input.read(header) == 12) { "GLB header is truncated: " + name }
+                        val magic = (header[0].toInt() and 255) or ((header[1].toInt() and 255) shl 8) or ((header[2].toInt() and 255) shl 16) or ((header[3].toInt() and 255) shl 24)
+                        val version = (header[4].toInt() and 255) or ((header[5].toInt() and 255) shl 8) or ((header[6].toInt() and 255) shl 16) or ((header[7].toInt() and 255) shl 24)
+                        require(magic == 0x46546C67 && version == 2) { "Invalid GLB 2.0 asset: " + name }
+                    }
+                    logger.lifecycle("Verified GLB 2.0 asset " + name + " (" + target.length() + " bytes)")
                 } catch (error: Exception) {
                     target.delete()
-                    logger.warn("CC0 aircraft model unavailable; procedural fallback will be used for " + name + ": " + error.message)
+                    throw GradleException("Required flight asset failed verification: " + name, error)
                 }
             }
         }
