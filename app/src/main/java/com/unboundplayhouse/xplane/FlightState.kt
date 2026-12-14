@@ -20,7 +20,7 @@ class FlightState {
     fun update(dtInput: Float) {
         if (paused) return
         val dt = dtInput.coerceIn(0.001f, 0.05f)
-        val thrust = throttle * 15.5f
+        val thrust = throttle * 100f
         val drag = 0.018f * speedMps * speedMps + 0.9f
         speedMps = max(0f, speedMps + (thrust - drag) * dt)
         indicatedAirspeed = speedMps * 1.94384f
