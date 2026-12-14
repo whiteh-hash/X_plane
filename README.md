@@ -20,3 +20,6 @@ The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
 
 ## Performance targets
 2 GB RAM compatibility is a design target, not yet a verified device result. Renderer quality and scene complexity will be profiled on physical devices before making performance claims.
+
+## Milestone 0.1 — foundation
+The initial Android shell, ES 3.0 scene renderer, touch input surface, professional-style avionics HUD, Haiti-outline navigation panel and APK workflow are committed. These are functional foundations and procedural placeholders, not final sourced aircraft/environment assets. CI validation is pending.
