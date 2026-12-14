@@ -1,5 +1,6 @@
 package com.unboundplayhouse.xplane
 
+import android.content.Context
 import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import android.opengl.Matrix
@@ -9,7 +10,8 @@ import java.nio.FloatBuffer
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
-class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
+class FlightRenderer(private val context: Context, private val flight: FlightState) : GLSurfaceView.Renderer {
+    private var detailedAirliner: GlbModel? = null
     private var program = 0
     private var positionHandle = 0
     private var colorHandle = 0
@@ -102,6 +104,7 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         buildTerrainMesh()
 
         Matrix.setLookAtM(view, 0, 0f, 3.0f, 8.5f, 0f, 0f, 0f, 0f, 1f, 0f)
+        detailedAirliner = try { GlbModel(context, "aircraft/commercial-passenger-airliner.glb") } catch (_: Exception) { null }
     }
 
     private fun compile(type: Int, source: String): Int {
@@ -126,7 +129,7 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         flight.update(dt)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         if (flight.cameraMode == 1) {
-            Matrix.setLookAtM(view,0,0f,0.34f,1.25f,0f,0.20f,-24f,0f,1f,0f)
+            Matrix.setLookAtM(view,0,0f,0.34f,0.72f,0f,0.30f,24f,0f,1f,0f)
         } else {
             Matrix.setLookAtM(view,0,0f,3.0f,8.5f,0f,0f,0f,0f,1f,0f)
         }
@@ -140,7 +143,10 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         normals.position(0)
         GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normals)
         drawScenery()
-        if (flight.cameraMode == 0) drawAircraft()
+        if (flight.cameraMode == 0) {
+            if (flight.selectedAircraft == 2 && detailedAirliner != null) detailedAirliner?.draw(flight,view,projection)
+            else drawAircraft()
+        }
         GLES30.glDisableVertexAttribArray(normalHandle)
         GLES30.glDisableVertexAttribArray(positionHandle)
     }
