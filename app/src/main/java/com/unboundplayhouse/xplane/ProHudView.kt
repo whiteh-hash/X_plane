@@ -19,7 +19,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         postInvalidateDelayed(33)
-        audio?.update(flight.throttle,flight.stallWarning,flight.overspeedWarning)
+        if(flight.paused) audio?.pause() else { audio?.resume(); audio?.update(flight.throttle,flight.stallWarning,flight.overspeedWarning) }
         val s = min(width / 960f, height / 540f)
         val save = canvas.save()
         canvas.scale(s, s)
