@@ -67,11 +67,12 @@ class FlightAudio {
     }
 
     fun pause() {
-        active=false
         try { if(track?.playState==AudioTrack.PLAYSTATE_PLAYING) track?.pause() } catch (_: Exception) {}
     }
 
-    fun resume() { if(active) start() }
+    fun resume() {
+        if(active) try { if(track?.playState!=AudioTrack.PLAYSTATE_PLAYING) track?.play() } catch (_: Exception) {}
+    }
 
     fun release() {
         active=false
