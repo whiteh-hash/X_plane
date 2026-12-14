@@ -10,7 +10,7 @@ Android-native flight-simulator project by Unbound Playhouse. The current build 
 - SI-based arcade flight model with throttle, drag, lift, pitch, bank/turn rate, altitude, vertical speed, ground roll, takeoff and landing state.
 - Stall and overspeed alerts, landing incident logic and mission-completion state.
 - HUD telemetry for IAS, altitude, heading, vertical speed, throttle, flaps, gear, route progress and warnings.
-- Haiti route briefing from MTPP Port-au-Prince to MTCH Cap-Haïtien.
+- Three selectable Haiti missions: Port-au-Prince → Cap-Haïtien, Jacmel and Les Cayes, with route-specific distance, heading, map line and arrival sector.
 - Touchscreen pitch, bank, throttle, flaps, gear, pause and camera controls.
 
 ## Current limitations — do not mistake these for completed features
