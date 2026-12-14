@@ -32,9 +32,9 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         text(canvas, flight.phase, 374f, 39f, 12f, amber, true)
         drawPanel(canvas, w-258f, 16f, w-18f, 220f)
         text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
-        text(canvas, "MTPP  →  MTCH", w-242f, 51f, 9f, amber, true)
+        text(canvas, flight.currentMission.departureAirportCode + "  →  " + flight.currentMission.arrivalAirportCode, w-242f, 51f, 9f, amber, true)
         drawHaitiMap(canvas, w-242f, 55f, 205f, 130f)
-        text(canvas, "PAP  →  CAP-HAÏTIEN  " + (flight.distanceMeters/130000f*100f).toInt().coerceIn(0,100) + "%", w-242f, 202f, 10f, Color.LTGRAY)
+        text(canvas, flight.currentMission.departureName + "  →  " + flight.currentMission.arrivalName + "  " + (flight.routeProgress*100f).toInt() + "%", w-242f, 202f, 9f, Color.LTGRAY)
         drawButton(canvas,w-112f,184f,88f,25f,if(flight.cameraMode==0) "CAM: EXT" else "CAM: COCKPIT")
         drawPanel(canvas, w/2-92f, 18f, w/2+92f, 78f)
         text(canvas, "ATTITUDE  /  FLIGHT DIRECTOR", w/2-78f, 38f, 10f, cyan, true)
@@ -136,8 +136,8 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         p.style=Paint.Style.STROKE; p.strokeWidth=2f
         c.drawPath(path,p); p.style=Paint.Style.FILL
 
-        val pap=HaitiMapData.places.first { it.code=="PAP" }
-        val cap=HaitiMapData.places.first { it.code=="CAP" }
+        val pap=HaitiMapData.places.first { it.code==flight.currentMission.departurePlaceCode }
+        val cap=HaitiMapData.places.first { it.code==flight.currentMission.arrivalPlaceCode }
         val papX=HaitiMapData.projectX(pap.lon,mapLeft,mapWidth)
         val papY=HaitiMapData.projectY(pap.lat,y,h)
         val capX=HaitiMapData.projectX(cap.lon,mapLeft,mapWidth)
@@ -153,7 +153,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
             val label=if(place.code=="PAP") "PAP" else if(place.code=="CAP") "CAP" else place.code
             text(c,label,px+4f,py-3f,7f,Color.WHITE,true)
         }
-        val progress=(flight.distanceMeters/130000f).coerceIn(0f,1f)
+        val progress=flight.routeProgress
         val aircraftX=papX+(capX-papX)*progress
         val aircraftY=papY+(capY-papY)*progress
         p.color=Color.WHITE; c.drawCircle(aircraftX,aircraftY,3.8f,p)
