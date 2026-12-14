@@ -40,6 +40,7 @@ class GlbModel(context: Context, assetPath: String) {
     private val modelLocation: Int
     private val samplerLocation: Int
     private val colourLocation: Int
+    private val hasTextureLocation: Int
     private val modelMatrix = FloatArray(16)
     private val viewModel = FloatArray(16)
     private val mvp = FloatArray(16)
@@ -260,6 +261,7 @@ class GlbModel(context: Context, assetPath: String) {
         modelLocation = GLES30.glGetUniformLocation(program, "uModel")
         samplerLocation = GLES30.glGetUniformLocation(program, "uTexture")
         colourLocation = GLES30.glGetUniformLocation(program, "uBaseColor")
+        hasTextureLocation = GLES30.glGetUniformLocation(program, "uHasTexture")
     }
 
     private fun linkProgram(vertexSource: String, fragmentSource: String): Int {
@@ -322,11 +324,9 @@ class GlbModel(context: Context, assetPath: String) {
         GLES30.glEnableVertexAttribArray(normalLocation)
         GLES30.glEnableVertexAttribArray(uvLocation)
         for (part in parts) {
-            Matrix.multiplyMM(viewModel, 0, modelMatrix, 0, part.nodeMatrix, 0)
-            Matrix.multiplyMM(mvp, 0, projection, 0, view, 0)
             val temp = FloatArray(16)
-            Matrix.multiplyMM(temp, 0, view, 0, modelMatrix, 0)
-            Matrix.multiplyMM(viewModel, 0, temp, 0, part.nodeMatrix, 0)
+            Matrix.multiplyMM(temp, 0, modelMatrix, 0, part.nodeMatrix, 0)
+            Matrix.multiplyMM(viewModel, 0, view, 0, temp, 0)
             Matrix.multiplyMM(mvp, 0, projection, 0, viewModel, 0)
             GLES30.glUniformMatrix4fv(mvpLocation, 1, false, mvp, 0)
             GLES30.glUniformMatrix4fv(modelLocation, 1, false, viewModel, 0)
@@ -335,6 +335,7 @@ class GlbModel(context: Context, assetPath: String) {
             GLES30.glVertexAttribPointer(normalLocation, 3, GLES30.GL_FLOAT, false, 12, part.normals)
             GLES30.glVertexAttribPointer(uvLocation, 2, GLES30.GL_FLOAT, false, 8, part.uvs)
             GLES30.glUniform4fv(colourLocation, 1, part.colour, 0)
+            GLES30.glUniform1i(hasTextureLocation, if (part.texture != 0) 1 else 0)
             GLES30.glActiveTexture(GLES30.GL_TEXTURE0)
             GLES30.glBindTexture(GLES30.GL_TEXTURE_2D, part.texture)
             GLES30.glUniform1i(samplerLocation, 0)
@@ -366,6 +367,7 @@ class GlbModel(context: Context, assetPath: String) {
             precision mediump float;
             uniform sampler2D uTexture;
             uniform vec4 uBaseColor;
+            uniform int uHasTexture;
             in vec3 vNormal;
             in vec2 vUv;
             out vec4 outColor;
@@ -373,7 +375,7 @@ class GlbModel(context: Context, assetPath: String) {
                 vec3 lightDir = normalize(vec3(-0.42, 0.82, 0.38));
                 float diffuse = max(dot(normalize(vNormal), lightDir), 0.0);
                 float illumination = 0.34 + 0.66 * diffuse;
-                vec4 texel = texture(uTexture, vUv);
+                vec4 texel = uHasTexture == 1 ? texture(uTexture, vUv) : vec4(1.0);
                 outColor = vec4(texel.rgb * uBaseColor.rgb * illumination, texel.a * uBaseColor.a);
             }
         """
