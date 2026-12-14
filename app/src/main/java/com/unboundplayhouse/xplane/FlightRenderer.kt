@@ -393,7 +393,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
     private fun drawBox(x: Float, y: Float, z: Float, sx: Float, sy: Float, sz: Float, rgba: FloatArray) {
         Matrix.setIdentityM(model, 0)
         if (drawingAircraft) {
-            Matrix.rotateM(model, 0, 180f + flight.headingDegrees - 8f, 0f, 1f, 0f)
+            Matrix.rotateM(model, 0, 180f, 0f, 1f, 0f)
             Matrix.rotateM(model, 0, Math.toDegrees(flight.roll.toDouble()).toFloat(), 0f, 0f, 1f)
             Matrix.rotateM(model, 0, Math.toDegrees(flight.pitch.toDouble()).toFloat(), 1f, 0f, 0f)
         }
