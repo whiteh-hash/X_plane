@@ -66,6 +66,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
             drawPanel(canvas,w/2-180f,h/2-54f,w/2+180f,h/2+54f)
             text(canvas,if(flight.crash) "FLIGHT INCIDENT" else "MISSION COMPLETE",w/2-145f,h/2-8f,22f,if(flight.crash) Color.RED else cyan,true)
             text(canvas,"LANDING SCORE  " + flight.landingScore + " / 100",w/2-95f,h/2+25f,13f,Color.WHITE,true)
+            text(canvas,"TAP ANYWHERE TO FLY AGAIN",w/2-112f,h/2+43f,10f,amber,true)
         }
         canvas.restoreToCount(save)
     }
@@ -169,6 +170,12 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         val y = event.y / scale
         val w = width / scale
         val h = height / scale
+        if (event.action == MotionEvent.ACTION_DOWN && (flight.crash || flight.missionComplete)) {
+            flight.resetFlight()
+            audio?.start()
+            invalidate()
+            return true
+        }
         if (event.action == MotionEvent.ACTION_DOWN) {
             if (y in 175f..218f && x > w-125f) {
                 flight.cameraMode = (flight.cameraMode+1)%2
