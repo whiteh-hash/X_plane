@@ -6,7 +6,7 @@ Android-native flight-simulator project by Unbound Playhouse. The current build 
 - Kotlin Android app, landscape immersive display, Android API 23+.
 - Native OpenGL ES 3.0 renderer with reusable vertex buffers, directional lighting, shaded procedural terrain and live FPS/frame-time/heap telemetry.
 - Hangar/briefing menu and three selectable flight profiles: single-engine trainer, twin turboprop and passenger jet.
-- External chase and cockpit camera modes.
+- External chase and modeled pilot-cockpit camera modes.
 - SI-based arcade flight model with throttle, drag, lift, pitch, bank/turn rate, altitude, vertical speed, ground roll, takeoff and landing state.
 - Stall and overspeed alerts, landing incident logic and mission-completion state.
 - HUD telemetry for IAS, altitude, heading, vertical speed, throttle, flaps, gear, route progress and warnings.
@@ -14,7 +14,7 @@ Android-native flight-simulator project by Unbound Playhouse. The current build 
 - Touchscreen pitch, bank, throttle, flaps, gear, pause and camera controls.
 
 ## Current limitations — do not mistake these for completed features
-- Four static CC0 aircraft GLB models are downloaded during the build and loaded on demand with a custom glTF 2.0 OpenGL renderer. Aircraft meshes are textured and shaded, but control-surface/gear animation and detailed interactive cockpit interiors are still pending.
+- Four static CC0 aircraft GLB models are downloaded during the build and loaded on demand with a custom glTF 2.0 OpenGL renderer. Aircraft meshes are textured and shaded, but control-surface/gear animation and interactive cockpit instruments and control-surface/gear animation are still pending.
 - MTPP scenery now includes CC0 textured GLB terminal, control tower and instanced tropical palm trees, plus runway thresholds, touchdown-zone markings and edge lights. Runway, apron, hills and surrounding landscape remain procedural; accurate Haiti elevation and satellite-derived ground textures are still pending.
 - The HUD now uses a simplified Natural Earth 1:50m Haiti mainland outline with geographic place coordinates; the moving aircraft marker follows the initial MTPP–MTCH route. It is not yet a full terrain-following moving map or navigation database.
 - Cockpit view is a camera perspective, not yet a modeled interactive cockpit with functional instruments.
