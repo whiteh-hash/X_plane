@@ -89,13 +89,18 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         lastFrameNanos = now
         flight.update(dt)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
+        if (flight.cameraMode == 1) {
+            Matrix.setLookAtM(view,0,0f,0.34f,1.25f,0f,0.20f,-24f,0f,1f,0f)
+        } else {
+            Matrix.setLookAtM(view,0,0f,3.0f,8.5f,0f,0f,0f,0f,1f,0f)
+        }
         GLES30.glUseProgram(program)
         val vertices = cubeBuffer ?: return
         GLES30.glEnableVertexAttribArray(positionHandle)
         vertices.position(0)
         GLES30.glVertexAttribPointer(positionHandle, 3, GLES30.GL_FLOAT, false, 12, vertices)
         drawScenery()
-        drawAircraft()
+        if (flight.cameraMode == 0) drawAircraft()
         GLES30.glDisableVertexAttribArray(positionHandle)
     }
 
