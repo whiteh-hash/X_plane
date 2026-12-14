@@ -59,4 +59,15 @@ class FlightStateTest {
         assertTrue(flight.indicatedAirspeed>0f)
     }
 
+    @Test fun selectedHaitiMissionSetsItsOwnRouteAndHeading() {
+        val flight=FlightState()
+        flight.selectedMission=1
+        flight.resetFlight()
+        assertEquals(215f,flight.headingDegrees,0.01f)
+        assertEquals("JACMEL",flight.currentMission.arrivalName)
+        assertEquals(42000f,flight.currentMission.distanceMeters,0.1f)
+        flight.distanceMeters=21000f
+        assertEquals(0.5f,flight.routeProgress,0.001f)
+    }
+
 }
