@@ -273,6 +273,20 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
             val z = -36f + i*7.5f + scroll
             drawBox(0f, groundY+0.18f, z, 0.24f, 0.025f, 3.1f, floatArrayOf(0.96f,0.96f,0.91f,1f))
         }
+        val runwayWhite=floatArrayOf(0.94f,0.95f,0.91f,1f)
+        val runwayLight=floatArrayOf(0.88f,0.92f,0.98f,1f)
+        for(i in 0..11) {
+            val z=-43f+i*6.8f+scroll
+            drawBox(-3.55f,groundY+0.22f,z,0.09f,0.07f,0.09f,runwayLight)
+            drawBox(3.55f,groundY+0.22f,z,0.09f,0.07f,0.09f,runwayLight)
+        }
+        for(i in 0..7) {
+            val x=-2.8f+i*0.8f
+            drawBox(x,groundY+0.19f,-36f+scroll,0.34f,0.025f,2.2f,runwayWhite)
+            drawBox(x,groundY+0.19f,27f+scroll,0.34f,0.025f,2.2f,runwayWhite)
+        }
+        drawBox(0f,groundY+0.19f,-27f+scroll,0.18f,0.025f,7.5f,runwayWhite)
+        drawBox(0f,groundY+0.19f,18f+scroll,0.18f,0.025f,7.5f,runwayWhite)
         if (terminalModel != null) {
             terminalModel?.drawStatic(flight,view,projection,-18f,groundY,-27f,15f)
         } else {
