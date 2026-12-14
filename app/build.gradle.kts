@@ -1,3 +1,5 @@
+import java.net.URL
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -41,7 +43,7 @@ val downloadAircraftModel by tasks.registering {
         if (!target.exists() || target.length() < 1_000_000L) {
             target.parentFile.mkdirs()
             try {
-                java.net.URL("https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc").openStream().use { input ->
+                URL("https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc").openStream().use { input ->
                     target.outputStream().use { output -> input.copyTo(output) }
                 }
                 require(target.length() > 1_000_000L) { "Downloaded aircraft GLB is incomplete" }
