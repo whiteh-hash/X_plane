@@ -42,9 +42,10 @@ class FlightState {
 
     val aircraftName: String
         get() = when (selectedAircraft) {
-            1 -> "HAWK 900  /  TURBOPROP"
-            2 -> "SKYLINER 320  /  JET"
-            else -> "CESSNA 172  /  TRAINER"
+            1 -> "VINTAGE  /  TWIN PROPELLER"
+            2 -> "SKYLINER 320  /  PASSENGER JET"
+            3 -> "REGIONAL  /  TWIN JET"
+            else -> "BUSH  /  HIGH-WING TRAINER"
         }
 
     fun resetFlight() {
@@ -62,9 +63,9 @@ class FlightState {
         if (paused || crash || missionComplete) return
         val dt = dtInput.coerceIn(0.001f, 0.04f)
         elapsed += dt
-        val maxSpeed = when (selectedAircraft) { 1 -> 145f; 2 -> 245f; else -> 72f }
-        val thrustAcceleration = when (selectedAircraft) { 1 -> 5.8f; 2 -> 7.2f; else -> 3.2f }
-        val dragCoefficient = when (selectedAircraft) { 1 -> 0.00040f; 2 -> 0.00012f; else -> 0.00055f }
+        val maxSpeed = when (selectedAircraft) { 1 -> 145f; 2 -> 245f; 3 -> 225f; else -> 72f }
+        val thrustAcceleration = when (selectedAircraft) { 1 -> 5.8f; 2 -> 7.2f; 3 -> 6.8f; else -> 3.2f }
+        val dragCoefficient = when (selectedAircraft) { 1 -> 0.00040f; 2 -> 0.00012f; 3 -> 0.00014f; else -> 0.00055f }
         val thrust = throttle.coerceIn(0f,1f) * thrustAcceleration
         val drag = dragCoefficient * speedMps * speedMps
         val rollingResistance = if (onGround) 0.16f else 0.025f
@@ -72,7 +73,7 @@ class FlightState {
         indicatedAirspeed = speedMps * 1.94384f
         enginePercent = (throttle.coerceIn(0f,1f)*100f).toInt()
 
-        val stallSpeed = when (selectedAircraft) { 1 -> 34f; 2 -> 62f; else -> 23f }
+        val stallSpeed = when (selectedAircraft) { 1 -> 34f; 2 -> 62f; 3 -> 60f; else -> 23f }
         val flapLift = 1f + flapSetting.coerceIn(0,3)*0.12f
         val liftRatio = (speedMps / stallSpeed).coerceIn(0f,1.6f)
         val liftAcceleration = liftRatio*liftRatio*9.81f*0.82f*flapLift
@@ -101,12 +102,13 @@ class FlightState {
                 verticalSpeedMps = 0f
                 val sink = kotlin.math.abs(verticalSpeed)*0.00508f
                 landingScore = (100 - (sink*18f).toInt() - (if(gearDown) 0 else 100)).coerceIn(0,100)
-                if (!gearDown || sink > 5.5f || indicatedAirspeed > (if(selectedAircraft==2) 165 else 95)) crash = true
+                val landingLimit = when(selectedAircraft){2->165f;3->155f;1->105f;else->95f}
+                if ((!gearDown && selectedAircraft!=0) || sink > 5.5f || indicatedAirspeed > landingLimit) crash = true
                 else if (distanceMeters >= 130000f) missionComplete = true
             }
         }
         stallWarning = !onGround && indicatedAirspeed < stallSpeed*1.18f
-        overspeedWarning = indicatedAirspeed > when(selectedAircraft){1->280f;2->480f;else->160f}
+        overspeedWarning = indicatedAirspeed > when(selectedAircraft){1->280f;2->480f;3->450f;else->160f}
         val bank = roll.coerceIn(-0.7f,0.7f)
         val turnRate = (9.81f * kotlin.math.tan(bank.toDouble()) / max(speedMps,12f)).toFloat()
         headingRadians = (headingRadians + turnRate*dt + Math.PI*2) % (Math.PI*2)
