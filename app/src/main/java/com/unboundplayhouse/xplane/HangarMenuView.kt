@@ -20,11 +20,17 @@ class HangarMenuView(
     private val cyan = Color.rgb(72,220,232)
     private val amber = Color.rgb(255,180,66)
     private val white = Color.rgb(238,245,250)
-    private val aircraft = arrayOf("CESSNA 172  /  TRAINER", "HAWK 900  /  TURBOPROP", "SKYLINER 320  /  JET")
+    private val aircraft = arrayOf(
+        "HIGH-WING BUSH PLANE",
+        "VINTAGE TWIN PROPELLER",
+        "COMMERCIAL PASSENGER JET",
+        "REGIONAL TWIN JET"
+    )
     private val descriptions = arrayOf(
-        "Single-engine training aircraft  •  Beginner",
-        "Twin turboprop regional aircraft  •  Intermediate",
-        "Commercial passenger jet  •  Advanced"
+        "Single-engine backcountry trainer  •  Beginner",
+        "Twin-engine classic airliner  •  Intermediate",
+        "Twin-engine passenger jet  •  Advanced",
+        "Short-haul regional jet  •  Advanced"
     )
 
     override fun onDraw(canvas: Canvas) {
