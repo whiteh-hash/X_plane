@@ -143,6 +143,7 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
             Matrix.rotateM(model, 0, Math.toDegrees(flight.pitch.toDouble()).toFloat(), 1f, 0f, 0f)
         }
         if (drawingWorld) {
+            Matrix.rotateM(model, 0, 87f - flight.headingDegrees, 0f, 1f, 0f)
             Matrix.translateM(model, 0, 0f, -flight.altitudeFeet / 1150f, (flight.distanceMeters * 0.075f) % 8f)
         }
         Matrix.multiplyMM(mvp, 0, view, 0, model, 0)
