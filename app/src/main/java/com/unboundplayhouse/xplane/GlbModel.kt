@@ -137,13 +137,27 @@ class GlbModel(context: Context, assetPath: String) {
     }
 
     fun draw(flight:FlightState,view:FloatArray,projection:FloatArray) {
-        GLES30.glUseProgram(program)
         Matrix.setIdentityM(modelMatrix,0)
         Matrix.rotateM(modelMatrix,0,flight.headingDegrees-8f,0f,1f,0f)
         Matrix.rotateM(modelMatrix,0,Math.toDegrees(flight.roll.toDouble()).toFloat(),0f,0f,1f)
         Matrix.rotateM(modelMatrix,0,Math.toDegrees(flight.pitch.toDouble()).toFloat(),1f,0f,0f)
         Matrix.translateM(modelMatrix,0,0f,-0.10f,0f)
         Matrix.scaleM(modelMatrix,0,3.5f,3.5f,3.5f)
+        render(view,projection)
+    }
+
+    fun drawStatic(flight:FlightState,view:FloatArray,projection:FloatArray,x:Float,y:Float,z:Float,scale:Float,yaw:Float=0f) {
+        Matrix.setIdentityM(modelMatrix,0)
+        Matrix.rotateM(modelMatrix,0,8f-flight.headingDegrees,0f,1f,0f)
+        Matrix.translateM(modelMatrix,0,0f,-flight.altitudeFeet/1150f,(flight.distanceMeters*0.075f)%8f)
+        Matrix.translateM(modelMatrix,0,x,y,z)
+        Matrix.rotateM(modelMatrix,0,yaw,0f,1f,0f)
+        Matrix.scaleM(modelMatrix,0,scale,scale,scale)
+        render(view,projection)
+    }
+
+    private fun render(view:FloatArray,projection:FloatArray) {
+        GLES30.glUseProgram(program)
         Matrix.multiplyMM(viewModel,0,view,0,modelMatrix,0)
         Matrix.multiplyMM(mvp,0,projection,0,viewModel,0)
         GLES30.glUniformMatrix4fv(mvpLocation,1,false,mvp,0)
