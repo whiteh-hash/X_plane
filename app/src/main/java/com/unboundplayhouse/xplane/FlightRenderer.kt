@@ -90,9 +90,10 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         flight.update(dt)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         GLES30.glUseProgram(program)
+        val vertices = cubeBuffer ?: return
         GLES30.glEnableVertexAttribArray(positionHandle)
-        cubeBuffer?.position(0)
-        GLES30.glVertexAttribPointer(positionHandle, 3, GLES30.GL_FLOAT, false, 12, cubeBuffer)
+        vertices.position(0)
+        GLES30.glVertexAttribPointer(positionHandle, 3, GLES30.GL_FLOAT, false, 12, vertices)
         drawScenery()
         drawAircraft()
         GLES30.glDisableVertexAttribArray(positionHandle)
