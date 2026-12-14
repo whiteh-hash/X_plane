@@ -36,6 +36,7 @@ class FlightState {
     @Volatile var selectedMission: Int = 0
     @Volatile var missionComplete: Boolean = false
     @Volatile var crash: Boolean = false
+    @Volatile var modelDiagnostics: String = "MODELS: NOT LOADED"
 
     private var speedMps = 0f
     private var altitudeMeters = 0f
