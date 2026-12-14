@@ -52,7 +52,7 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         p.color = Color.DKGRAY; canvas.drawRoundRect(w-260f,h-72f,w-36f,h-61f,6f,6f,p)
         p.color = amber; canvas.drawRoundRect(w-260f,h-72f,w-260f+224f*flight.throttle,h-61f,6f,6f,p)
         drawButton(canvas,w-260f,h-52f,65f,28f,"FLAPS " + flight.flapSetting)
-        drawButton(canvas,w-188f,h-52f,65f,28f,if(flight.gearDown) "GEAR DN" else "GEAR UP")
+        drawButton(canvas,w-188f,h-52f,65f,28f,if(flight.selectedAircraft==0) "GEAR FIXED" else if(flight.gearDown) "GEAR DN" else "GEAR UP")
         drawButton(canvas,w-116f,h-52f,98f,28f,if(flight.paused) "RESUME" else "PAUSE")
         text(canvas, "ENGINE POWER", w-255f, 34f, 9f, amber, true)
         text(canvas, "THRUST  " + flight.enginePercent + "%     FLAPS  " + flight.flapSetting, w-255f, 49f, 9f, Color.WHITE)
@@ -162,7 +162,7 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
             } else if (y > h-58f && x > w-278f) {
                 when {
                     x > w-140f -> flight.paused = !flight.paused
-                    x > w-205f -> flight.gearDown = !flight.gearDown
+                    x > w-205f -> if(flight.selectedAircraft != 0) flight.gearDown = !flight.gearDown
                     else -> flight.flapSetting = (flight.flapSetting+1)%4
                 }
             } else if (y > h-82f && x > w-278f) {
