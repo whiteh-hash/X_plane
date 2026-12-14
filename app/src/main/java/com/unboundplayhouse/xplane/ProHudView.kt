@@ -9,15 +9,8 @@ import android.view.MotionEvent
 import android.view.View
 import kotlin.math.min
 
-class ProHudView(context: Context) : View(context) {
+class ProHudView(context: Context, private val flight: FlightState) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    var flightPitch = 0f
-    var flightRoll = 0f
-    var throttle = 0.62f
-    var onFlightInput: ((Float, Float, Float) -> Unit)? = null
-    private var flap = 0
-    private var gearDown = true
-    private var paused = false
     private val cyan = Color.rgb(57, 220, 232)
     private val amber = Color.rgb(255, 177, 55)
     private val panel = Color.argb(210, 5, 17, 31)
@@ -25,14 +18,15 @@ class ProHudView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        postInvalidateDelayed(33)
         val s = min(width / 960f, height / 540f)
         val save = canvas.save()
         canvas.scale(s, s)
         val w = width / s; val h = height / s
         drawPanel(canvas, 18f, 16f, 358f, 98f)
         text(canvas, "XPLANE  /  FLIGHT DECK", 34f, 39f, 13f, cyan, true)
-        text(canvas, "IAS     248 kt       ALT   3,500 ft", 34f, 64f, 17f, Color.WHITE, true)
-        text(canvas, "HDG   087°      VS   +420 ft/min", 34f, 86f, 13f, Color.LTGRAY)
+        text(canvas, "IAS     " + flight.indicatedAirspeed.toInt() + " kt       ALT   " + flight.altitudeFeet.toInt() + " ft", 34f, 64f, 17f, Color.WHITE, true)
+        text(canvas, "HDG   " + flight.headingDegrees.toInt() + "°      VS   " + flight.verticalSpeed.toInt() + " ft/min", 34f, 86f, 13f, Color.LTGRAY)
         drawPanel(canvas, w-258f, 16f, w-18f, 204f)
         text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
         drawHaitiMap(canvas, w-242f, 55f, 205f, 130f)
@@ -45,12 +39,12 @@ class ProHudView(context: Context) : View(context) {
         drawButton(canvas, 32f, h-73f, 82f, 48f, "PITCH")
         drawButton(canvas, 122f, h-73f, 82f, 48f, "BANK")
         drawPanel(canvas, w-278f, h-112f, w-18f, h-18f)
-        text(canvas, "THROTTLE  /  " + (throttle*100).toInt() + "%", w-260f, h-88f, 12f, cyan, true)
+        text(canvas, "THROTTLE  /  " + (flight.throttle*100).toInt() + "%", w-260f, h-88f, 12f, cyan, true)
         p.color = Color.DKGRAY; canvas.drawRoundRect(w-260f,h-72f,w-36f,h-61f,6f,6f,p)
-        p.color = amber; canvas.drawRoundRect(w-260f,h-72f,w-260f+224f*throttle,h-61f,6f,6f,p)
-        drawButton(canvas,w-260f,h-52f,65f,28f,"FLAPS " + flap)
-        drawButton(canvas,w-188f,h-52f,65f,28f,if(gearDown) "GEAR DN" else "GEAR UP")
-        drawButton(canvas,w-116f,h-52f,98f,28f,if(paused) "RESUME" else "PAUSE")
+        p.color = amber; canvas.drawRoundRect(w-260f,h-72f,w-260f+224f*flight.throttle,h-61f,6f,6f,p)
+        drawButton(canvas,w-260f,h-52f,65f,28f,"FLAPS " + flight.flapSetting)
+        drawButton(canvas,w-188f,h-52f,65f,28f,if(flight.gearDown) "GEAR DN" else "GEAR UP")
+        drawButton(canvas,w-116f,h-52f,98f,28f,if(flight.paused) "RESUME" else "PAUSE")
         text(canvas, "A/T ARM", w-255f, 34f, 9f, amber, true)
         text(canvas, "ENG 1  92%     ENG 2  92%", w-255f, 49f, 9f, Color.WHITE)
         canvas.restoreToCount(save)
@@ -100,19 +94,18 @@ class ProHudView(context: Context) : View(context) {
             val w=width/s; val h=height/s
             if(yy>h-115f && xx>w-280f) {
                 when {
-                    yy>h-58f && xx>w-140f -> paused=!paused
-                    yy>h-58f && xx>w-205f -> gearDown=!gearDown
-                    yy>h-58f && xx>w-278f -> flap=(flap+1)%4
-                    else -> throttle=((xx-(w-260f))/224f).coerceIn(0f,1f)
+                    yy>h-58f && xx>w-140f -> flight.paused=!flight.paused
+                    yy>h-58f && xx>w-205f -> flight.gearDown=!flight.gearDown
+                    yy>h-58f && xx>w-278f -> flight.flapSetting=(flight.flapSetting+1)%4
+                    else -> flight.throttle=((xx-(w-260f))/224f).coerceIn(0f,1f)
                 }
             } else if(yy>h-115f && xx<230f) {
-                flightPitch=if(xx<116f) -0.12f else 0.12f
-                flightRoll=if(xx<116f) -0.18f else 0.18f
+                flight.pitch=if(xx<116f) -0.12f else 0.12f
+                flight.roll=if(xx<116f) -0.18f else 0.18f
             }
-            onFlightInput?.invoke(flightPitch,flightRoll,throttle)
             invalidate(); return true
         }
-        if(event.action==MotionEvent.ACTION_UP) { flightPitch=0f; flightRoll=0f; invalidate(); return true }
+        if(event.action==MotionEvent.ACTION_UP) { flight.pitch=0f; flight.roll=0f; invalidate(); return true }
         return true
     }
 }
