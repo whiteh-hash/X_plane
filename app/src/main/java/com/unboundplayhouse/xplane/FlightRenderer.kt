@@ -159,12 +159,11 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
     private fun drawBox(x: Float, y: Float, z: Float, sx: Float, sy: Float, sz: Float, rgba: FloatArray) {
         Matrix.setIdentityM(model, 0)
         if (drawingAircraft) {
-            Matrix.rotateM(model, 0, flight.headingDegrees - 87f, 0f, 1f, 0f)
             Matrix.rotateM(model, 0, Math.toDegrees(flight.roll.toDouble()).toFloat(), 0f, 0f, 1f)
             Matrix.rotateM(model, 0, Math.toDegrees(flight.pitch.toDouble()).toFloat(), 1f, 0f, 0f)
         }
         if (drawingWorld) {
-            Matrix.rotateM(model, 0, 87f - flight.headingDegrees, 0f, 1f, 0f)
+            Matrix.rotateM(model, 0, 8f - flight.headingDegrees, 0f, 1f, 0f)
             Matrix.translateM(model, 0, 0f, -flight.altitudeFeet / 1150f, (flight.distanceMeters * 0.075f) % 8f)
         }
         Matrix.translateM(model, 0, x, y, z)
