@@ -33,7 +33,7 @@ class FlightState {
     private var speedMps = 0f
     private var altitudeMeters = 0f
     private var verticalSpeedMps = 0f
-    private var headingRadians = Math.toRadians(87.0)
+    private var headingRadians = Math.toRadians(8.0)
     private var elapsed = 0f
     private var groundRollMeters = 0f
 
@@ -52,7 +52,7 @@ class FlightState {
         onGround = true; stallWarning = false; overspeedWarning = false
         landingScore = 0; missionComplete = false; crash = false
         speedMps = 0f; altitudeMeters = 0f; verticalSpeedMps = 0f
-        headingRadians = Math.toRadians(87.0); elapsed = 0f; groundRollMeters = 0f
+        headingRadians = Math.toRadians(8.0); elapsed = 0f; groundRollMeters = 0f
     }
 
     fun update(dtInput: Float) {
