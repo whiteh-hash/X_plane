@@ -40,7 +40,7 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         GLES30.glClearColor(0.32f, 0.62f, 0.88f, 1f)
         GLES30.glEnable(GLES30.GL_DEPTH_TEST)
-        GLES30.glEnable(GLES30.GL_CULL_FACE)
+        GLES30.glDisable(GLES30.GL_CULL_FACE)
         program = GLES30.glCreateProgram()
         val vs = compile(GLES30.GL_VERTEX_SHADER, vertexShader)
         val fs = compile(GLES30.GL_FRAGMENT_SHADER, fragmentShader)
