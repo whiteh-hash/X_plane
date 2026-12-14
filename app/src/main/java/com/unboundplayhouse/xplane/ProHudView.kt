@@ -9,7 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import kotlin.math.min
 
-class ProHudView(context: Context, private val flight: FlightState, private val audio: FlightAudio? = null) : View(context) {
+class ProHudView(context: Context, private val flight: FlightState, private val audio: FlightAudio? = null, private val onReturnToHangar: () -> Unit = {}) : View(context) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val cyan = Color.rgb(57, 220, 232)
     private val amber = Color.rgb(255, 177, 55)
@@ -66,7 +66,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
             drawPanel(canvas,w/2-180f,h/2-54f,w/2+180f,h/2+54f)
             text(canvas,if(flight.crash) "FLIGHT INCIDENT" else "MISSION COMPLETE",w/2-145f,h/2-8f,22f,if(flight.crash) Color.RED else cyan,true)
             text(canvas,"LANDING SCORE  " + flight.landingScore + " / 100",w/2-95f,h/2+25f,13f,Color.WHITE,true)
-            text(canvas,"TAP ANYWHERE TO FLY AGAIN",w/2-112f,h/2+43f,10f,amber,true)
+            text(canvas,"TAP LEFT: HANGAR   •   TAP RIGHT: REPLAY",w/2-148f,h/2+43f,10f,amber,true)
         }
         canvas.restoreToCount(save)
     }
@@ -171,8 +171,14 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         val w = width / scale
         val h = height / scale
         if (event.action == MotionEvent.ACTION_DOWN && (flight.crash || flight.missionComplete)) {
-            flight.resetFlight()
-            audio?.start()
+            if(x < w/2f) {
+                flight.paused=true
+                audio?.pause()
+                onReturnToHangar()
+            } else {
+                flight.resetFlight()
+                audio?.start()
+            }
             invalidate()
             return true
         }
