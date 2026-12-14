@@ -30,8 +30,9 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         text(canvas, flight.phase, 374f, 39f, 12f, amber, true)
         drawPanel(canvas, w-258f, 16f, w-18f, 204f)
         text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
+        text(canvas, "MTPP  →  MTCH", w-242f, 51f, 9f, amber, true)
         drawHaitiMap(canvas, w-242f, 55f, 205f, 130f)
-        text(canvas, "MTPP PORT-AU-PRINCE  /  MTCH CAP-HAÏTIEN", w-242f, 202f, 10f, Color.LTGRAY)
+        text(canvas, "PAP  →  CAP-HAÏTIEN  " + (flight.distanceMeters/130000f*100f).toInt().coerceIn(0,100) + "%", w-242f, 202f, 10f, Color.LTGRAY)
         drawPanel(canvas, w/2-92f, 18f, w/2+92f, 78f)
         text(canvas, "ATTITUDE  /  FLIGHT DIRECTOR", w/2-78f, 38f, 10f, cyan, true)
         drawHorizon(canvas, w/2, 59f)
@@ -115,7 +116,14 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
             val px=x+w*item.second; val py=y+h*item.third
             p.color=amber; c.drawCircle(px,py,3f,p); text(c,item.first,px+4f,py-4f,8f,Color.WHITE,true)
         }
-        p.color=Color.WHITE; c.drawCircle(x+w*.58f,y+h*.57f,4f,p)
+        p.color=amber; p.style=Paint.Style.STROKE; p.strokeWidth=1.5f
+        c.drawLine(x+w*.59f,y+h*.62f,x+w*.84f,y+h*.30f,p)
+        p.style=Paint.Style.FILL
+        val progress=(flight.distanceMeters/130000f).coerceIn(0f,1f)
+        val aircraftX=x+w*(.59f+(.84f-.59f)*progress)
+        val aircraftY=y+h*(.62f+(.30f-.62f)*progress)
+        p.color=Color.WHITE; c.drawCircle(aircraftX,aircraftY,4f,p)
+        p.color=cyan; c.drawCircle(aircraftX,aircraftY,6f,p)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
