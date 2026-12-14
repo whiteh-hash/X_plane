@@ -11,7 +11,8 @@ import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
 class FlightRenderer(private val context: Context, private val flight: FlightState) : GLSurfaceView.Renderer {
-    private var detailedAirliner: GlbModel? = null
+    private var activeAircraftModel: GlbModel? = null
+    private var loadedAircraftIndex = -1
     private var program = 0
     private var positionHandle = 0
     private var colorHandle = 0
@@ -104,7 +105,8 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         buildTerrainMesh()
 
         Matrix.setLookAtM(view, 0, 0f, 3.0f, 8.5f, 0f, 0f, 0f, 0f, 1f, 0f)
-        detailedAirliner = try { GlbModel(context, "aircraft/commercial-passenger-airliner.glb") } catch (_: Exception) { null }
+        activeAircraftModel = null
+        loadedAircraftIndex = -1
     }
 
     private fun compile(type: Int, source: String): Int {
@@ -144,8 +146,20 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normals)
         drawScenery()
         if (flight.cameraMode == 0) {
-            if (flight.selectedAircraft == 2 && detailedAirliner != null) detailedAirliner?.draw(flight,view,projection)
-            else drawAircraft()
+            val aircraftIndex=flight.selectedAircraft.coerceIn(0,3)
+            if (loadedAircraftIndex != aircraftIndex) {
+                activeAircraftModel?.release()
+                val assetPath=when(aircraftIndex) {
+                    0 -> "aircraft/high-wing-bush-plane.glb"
+                    1 -> "aircraft/vintage-propeller-airliner.glb"
+                    2 -> "aircraft/commercial-passenger-airliner.glb"
+                    else -> "aircraft/regional-jet-airliner.glb"
+                }
+                activeAircraftModel=try { GlbModel(context,assetPath) } catch (_:Exception) { null }
+                loadedAircraftIndex=aircraftIndex
+            }
+            val model=activeAircraftModel
+            if(model!=null) model.draw(flight,view,projection) else drawAircraft()
         }
         GLES30.glDisableVertexAttribArray(normalHandle)
         GLES30.glDisableVertexAttribArray(positionHandle)
