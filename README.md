@@ -1,35 +1,33 @@
 # X_plane — Haiti Flight Simulator
 
-Android-native flight-simulator game prototype by Unbound Playhouse.
+Android-native flight-simulator project by Unbound Playhouse. The current build is an actively developed playable prototype; it is not yet the finished realistic simulator.
 
-## Playable prototype
-- Kotlin Android application, landscape orientation, minimum Android API 23.
-- OpenGL ES 3.0 renderer with a reusable cube mesh to avoid per-object/per-frame geometry allocation.
-- Third-person passenger jet with fuselage, cockpit glazing, wings, engines and retractable landing gear.
-- Procedural runway, apron, terminal, control tower, tropical tree clusters and distant ridgelines.
-- Flight dynamics: throttle, acceleration, drag, airspeed, lift, pitch, roll, heading, altitude and vertical speed.
-- Touch flight controls for pitch, bank, throttle, flaps, landing gear and pause.
-- Professional-style avionics HUD with live IAS, ALT, HDG, vertical speed, attitude, heading tape, engine/throttle status and flight phase.
-- Haiti-shaped navigation display with Port-au-Prince to Cap-Haïtien route progress and Haitian place labels.
-- Initial route objective: depart MTPP (Port-au-Prince) and navigate toward MTCH (Cap-Haïtien).
+## Implemented in the current source
+- Kotlin Android app, landscape immersive display, Android API 23+.
+- Native OpenGL ES 3.0 renderer with reusable vertex buffer.
+- Hangar/briefing menu and three selectable flight profiles: single-engine trainer, twin turboprop and passenger jet.
+- External chase and cockpit camera modes.
+- SI-based arcade flight model with throttle, drag, lift, pitch, bank/turn rate, altitude, vertical speed, ground roll, takeoff and landing state.
+- Stall and overspeed alerts, landing incident logic and mission-completion state.
+- HUD telemetry for IAS, altitude, heading, vertical speed, throttle, flaps, gear, route progress and warnings.
+- Haiti route briefing from MTPP Port-au-Prince to MTCH Cap-Haïtien.
+- Touchscreen pitch, bank, throttle, flaps, gear, pause and camera controls.
 
-## Controls
-- Hold PITCH UP to rotate nose up; hold PITCH DN to lower the nose.
-- Hold BANK L / BANK R to change heading.
-- Drag the throttle bar to adjust engine power.
-- Tap FLAPS to cycle flap settings.
-- Tap GEAR to retract/extend landing gear.
-- Tap PAUSE to pause/resume simulation.
-- Build takeoff speed, retract gear, pitch up and maintain a controlled climb.
+## Current limitations — do not mistake these for completed features
+- Aircraft are still procedural OpenGL geometry. The aircraft selection changes the procedural airframe and flight profile; it does not yet load detailed external aircraft models.
+- Airport and landscape are procedural blockout geometry, not realistic Haiti terrain or detailed airport assets.
+- The Haiti HUD outline is a placeholder silhouette, not a verified geographic boundary or moving-map projection.
+- Cockpit view is a camera perspective, not yet a modeled interactive cockpit with functional instruments.
+- No aircraft/airport asset pack is yet bundled or rendered. See [ASSET_AUDIT.md](ASSET_AUDIT.md) for identified CC0 candidates and the integration gate.
+- No aircraft audio, ATC, weather, traffic, replay, campaign or save progression yet.
+- Flight dynamics are an arcade/simulation hybrid, not a certified or aircraft-specific flight model.
+- 2–3 GB RAM compatibility and frame-rate targets have not yet been profiled on physical devices.
 
 ## Build
 Open in Android Studio with JDK 17, or run:
 `gradle :app:assembleDebug`
 
-GitHub Actions workflow: `.github/workflows/android.yml` builds a debug APK and uploads it as an artifact when the workflow runs.
+GitHub Actions: `.github/workflows/android.yml` builds a debug APK and uploads `XPlane-debug-apk` as an artifact on pushes to `main`.
 
-## Asset and realism status
-This milestone is a playable procedural 3D foundation, not yet a photorealistic simulator. The airplane and environment are currently procedural geometry; external high-detail aircraft, cockpit, airport, terrain, vegetation, sound and PBR assets remain to be imported after exact files, formats, licenses and runtime compatibility are verified. No external paid service or API is required.
-
-## Performance
-Geometry buffers are reused by the OpenGL renderer. Compatibility with 2 GB RAM devices is a target, not a verified performance claim. Frame time, thermal behavior and memory usage still require profiling on physical Android devices.
+## Performance policy
+No paid assets, paid APIs, credit-consuming generation or runtime map services are required or authorized. Imported content must have a verified compatible license, be bundled locally, and pass device-memory and frame-time profiling.
