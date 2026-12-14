@@ -38,11 +38,13 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         drawTape(canvas, w/2-286f, h/2-78f, "IAS", flight.indicatedAirspeed.toInt(), "KT")
         drawTape(canvas, w/2+224f, h/2-78f, "ALT", flight.altitudeFeet.toInt(), "FT")
         drawHeadingRibbon(canvas, w/2, 118f, flight.headingDegrees.toInt())
-        drawPanel(canvas, 18f, h-112f, 218f, h-18f)
+        drawPanel(canvas, 18f, h-112f, 402f, h-18f)
         text(canvas, "FLIGHT CONTROLS", 32f, h-88f, 12f, cyan, true)
         text(canvas, "HOLD TO CONTROL", 32f, h-79f, 8f, Color.LTGRAY)
         drawButton(canvas, 32f, h-73f, 82f, 48f, "PITCH DN")
         drawButton(canvas, 122f, h-73f, 82f, 48f, "PITCH UP")
+        drawButton(canvas, 212f, h-73f, 82f, 48f, "BANK L")
+        drawButton(canvas, 302f, h-73f, 82f, 48f, "BANK R")
         drawPanel(canvas, w-278f, h-112f, w-18f, h-18f)
         text(canvas, "THROTTLE  /  " + (flight.throttle*100).toInt() + "%", w-260f, h-88f, 12f, cyan, true)
         p.color = Color.DKGRAY; canvas.drawRoundRect(w-260f,h-72f,w-36f,h-61f,6f,6f,p)
@@ -131,10 +133,13 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
                 }
             } else if (y > h-82f && x > w-278f) {
                 flight.throttle = ((x-(w-260f))/224f).coerceIn(0f,1f)
-            } else if (y > h-115f && x < 230f) {
-                flight.pitch = if (x < 116f) -0.12f else 0.12f
-            } else if (y > h-115f && x in 230f..430f) {
-                flight.roll = if (x < 330f) -0.18f else 0.18f
+            } else if (y > h-115f && x < 402f) {
+                when {
+                    x < 112f -> flight.pitch = -0.12f
+                    x < 202f -> flight.pitch = 0.12f
+                    x < 292f -> flight.roll = -0.18f
+                    else -> flight.roll = 0.18f
+                }
             }
             invalidate()
             return true
@@ -142,10 +147,13 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         if (event.action == MotionEvent.ACTION_MOVE) {
             if (y > h-82f && x > w-278f && y < h-55f) {
                 flight.throttle = ((x-(w-260f))/224f).coerceIn(0f,1f)
-            } else if (y > h-115f && x < 230f) {
-                flight.pitch = if (x < 116f) -0.12f else 0.12f
-            } else if (y > h-115f && x in 230f..430f) {
-                flight.roll = if (x < 330f) -0.18f else 0.18f
+            } else if (y > h-115f && x < 402f) {
+                when {
+                    x < 112f -> flight.pitch = -0.12f
+                    x < 202f -> flight.pitch = 0.12f
+                    x < 292f -> flight.roll = -0.18f
+                    else -> flight.roll = 0.18f
+                }
             }
             invalidate()
             return true
