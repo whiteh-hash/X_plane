@@ -33,6 +33,7 @@ class FlightState {
     @Volatile var landingScore: Int = 0
     @Volatile var cameraMode: Int = 0
     @Volatile var selectedAircraft: Int = 2
+    @Volatile var selectedMission: Int = 0
     @Volatile var missionComplete: Boolean = false
     @Volatile var crash: Boolean = false
 
@@ -51,6 +52,12 @@ class FlightState {
             else -> "BUSH  /  HIGH-WING TRAINER"
         }
 
+    val currentMission: HaitiMission
+        get() = HaitiMissions.all[selectedMission.coerceIn(0,HaitiMissions.all.lastIndex)]
+
+    val routeProgress: Float
+        get() = (distanceMeters/currentMission.distanceMeters).coerceIn(0f,1f)
+
     fun resetFlight() {
         pitch = 0f; roll = 0f; throttle = 0f
         flapSetting = 1; gearDown = true; paused = false
@@ -59,7 +66,7 @@ class FlightState {
         onGround = true; stallWarning = false; overspeedWarning = false
         landingScore = 0; missionComplete = false; crash = false
         speedMps = 0f; altitudeMeters = 0f; verticalSpeedMps = 0f
-        headingRadians = Math.toRadians(8.0); elapsed = 0f; groundRollMeters = 0f
+        headingRadians = Math.toRadians(currentMission.initialHeadingDegrees); headingDegrees=currentMission.initialHeadingDegrees.toFloat(); elapsed = 0f; groundRollMeters = 0f
     }
 
     fun update(dtInput: Float) {
@@ -107,7 +114,7 @@ class FlightState {
                 landingScore = (100 - (sink*18f).toInt() - (if(gearDown) 0 else 100)).coerceIn(0,100)
                 val landingLimit = when(selectedAircraft){2->165f;3->155f;1->105f;else->95f}
                 if ((!gearDown && selectedAircraft!=0) || sink > 5.5f || indicatedAirspeed > landingLimit) crash = true
-                else if (distanceMeters >= 130000f) missionComplete = true
+                else if (distanceMeters >= currentMission.distanceMeters) missionComplete = true
             }
         }
         stallWarning = !onGround && indicatedAirspeed < stallSpeed*1.18f
@@ -129,8 +136,8 @@ class FlightState {
             onGround && speedMps < 1f -> "PARKED"
             onGround -> "TAKEOFF ROLL"
             stallWarning -> "STALL WARNING"
-            distanceMeters >= 110000f && !onGround && verticalSpeedMps < 0f -> "FINAL APPROACH  /  MTCH"
-            distanceMeters >= 110000f && !onGround -> "ARRIVAL SECTOR  /  MTCH"
+            distanceMeters >= currentMission.distanceMeters*0.85f && !onGround && verticalSpeedMps < 0f -> "FINAL APPROACH  /  " + currentMission.arrivalName
+            distanceMeters >= currentMission.distanceMeters*0.85f && !onGround -> "ARRIVAL SECTOR  /  " + currentMission.arrivalName
             verticalSpeed > 150f -> "CLIMB"
             verticalSpeed < -150f -> "DESCENT"
             else -> "CRUISE"
