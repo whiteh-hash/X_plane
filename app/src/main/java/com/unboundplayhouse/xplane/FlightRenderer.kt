@@ -14,6 +14,9 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
     private var positionHandle = 0
     private var colorHandle = 0
     private var mvpHandle = 0
+    private var modelHandle = 0
+    private var normalHandle = 0
+    private var normalBuffer: FloatBuffer? = null
     private val projection = FloatArray(16)
     private val view = FloatArray(16)
     private val model = FloatArray(16)
@@ -36,15 +39,27 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
     private val vertexShader = """
         #version 300 es
         uniform mat4 uMvp;
+        uniform mat4 uModel;
         in vec3 aPosition;
-        void main(){ gl_Position=uMvp*vec4(aPosition,1.0); }
+        in vec3 aNormal;
+        out vec3 vNormal;
+        void main(){
+            gl_Position=uMvp*vec4(aPosition,1.0);
+            vNormal=normalize(mat3(uModel)*aNormal);
+        }
     """.trimIndent()
     private val fragmentShader = """
         #version 300 es
         precision mediump float;
         uniform vec4 uColor;
+        in vec3 vNormal;
         out vec4 outColor;
-        void main(){ outColor=uColor; }
+        void main(){
+            vec3 lightDir=normalize(vec3(-0.42,0.82,0.38));
+            float diffuse=max(dot(normalize(vNormal),lightDir),0.0);
+            float illumination=0.34+0.66*diffuse;
+            outColor=vec4(uColor.rgb*illumination,uColor.a);
+        }
     """.trimIndent()
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -63,8 +78,24 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         positionHandle = GLES30.glGetAttribLocation(program, "aPosition")
         colorHandle = GLES30.glGetUniformLocation(program, "uColor")
         mvpHandle = GLES30.glGetUniformLocation(program, "uMvp")
+        modelHandle = GLES30.glGetUniformLocation(program, "uModel")
+        normalHandle = GLES30.glGetAttribLocation(program, "aNormal")
         cubeBuffer = ByteBuffer.allocateDirect(cubeVertices.size * 4)
             .order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(cubeVertices); position(0) }
+        val cubeNormals = FloatArray(36 * 3)
+        val faceNormals = arrayOf(
+            floatArrayOf(0f,0f,-1f), floatArrayOf(0f,0f,1f),
+            floatArrayOf(0f,-1f,0f), floatArrayOf(0f,1f,0f),
+            floatArrayOf(-1f,0f,0f), floatArrayOf(1f,0f,0f)
+        )
+        for(face in 0..5) for(vertex in 0..5) {
+            val offset=(face*6+vertex)*3
+            cubeNormals[offset]=faceNormals[face][0]
+            cubeNormals[offset+1]=faceNormals[face][1]
+            cubeNormals[offset+2]=faceNormals[face][2]
+        }
+        normalBuffer = ByteBuffer.allocateDirect(cubeNormals.size*4)
+            .order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(cubeNormals); position(0) }
         Matrix.setLookAtM(view, 0, 0f, 3.0f, 8.5f, 0f, 0f, 0f, 0f, 1f, 0f)
     }
 
@@ -99,8 +130,13 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         GLES30.glEnableVertexAttribArray(positionHandle)
         vertices.position(0)
         GLES30.glVertexAttribPointer(positionHandle, 3, GLES30.GL_FLOAT, false, 12, vertices)
+        val normals = normalBuffer ?: return
+        GLES30.glEnableVertexAttribArray(normalHandle)
+        normals.position(0)
+        GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normals)
         drawScenery()
         if (flight.cameraMode == 0) drawAircraft()
+        GLES30.glDisableVertexAttribArray(normalHandle)
         GLES30.glDisableVertexAttribArray(positionHandle)
     }
 
@@ -214,6 +250,7 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         Matrix.multiplyMM(viewModel, 0, view, 0, model, 0)
         Matrix.multiplyMM(mvp, 0, projection, 0, viewModel, 0)
         GLES30.glUniformMatrix4fv(mvpHandle, 1, false, mvp, 0)
+        GLES30.glUniformMatrix4fv(modelHandle, 1, false, model, 0)
         GLES30.glUniform4fv(colorHandle, 1, rgba, 0)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 36)
     }
