@@ -40,9 +40,9 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         drawHeadingRibbon(canvas, w/2, 118f, flight.headingDegrees.toInt())
         drawPanel(canvas, 18f, h-112f, 218f, h-18f)
         text(canvas, "FLIGHT CONTROLS", 32f, h-88f, 12f, cyan, true)
-        text(canvas, "HOLD LEFT: NOSE DOWN", 32f, h-79f, 8f, Color.LTGRAY)
-        drawButton(canvas, 32f, h-73f, 82f, 48f, "PITCH")
-        drawButton(canvas, 122f, h-73f, 82f, 48f, "BANK")
+        text(canvas, "HOLD TO CONTROL", 32f, h-79f, 8f, Color.LTGRAY)
+        drawButton(canvas, 32f, h-73f, 82f, 48f, "PITCH DN")
+        drawButton(canvas, 122f, h-73f, 82f, 48f, "PITCH UP")
         drawPanel(canvas, w-278f, h-112f, w-18f, h-18f)
         text(canvas, "THROTTLE  /  " + (flight.throttle*100).toInt() + "%", w-260f, h-88f, 12f, cyan, true)
         p.color = Color.DKGRAY; canvas.drawRoundRect(w-260f,h-72f,w-36f,h-61f,6f,6f,p)
@@ -117,23 +117,45 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if(event.action==MotionEvent.ACTION_DOWN || event.action==MotionEvent.ACTION_MOVE) {
-            val s=min(width/960f,height/540f); val xx=event.x/s; val yy=event.y/s
-            val w=width/s; val h=height/s
-            if(yy>h-115f && xx>w-280f) {
+        val scale = min(width / 960f, height / 540f)
+        val x = event.x / scale
+        val y = event.y / scale
+        val w = width / scale
+        val h = height / scale
+        if (event.action == MotionEvent.ACTION_DOWN) {
+            if (y > h-58f && x > w-278f) {
                 when {
-                    yy>h-58f && xx>w-140f -> flight.paused=!flight.paused
-                    yy>h-58f && xx>w-205f -> flight.gearDown=!flight.gearDown
-                    yy>h-58f && xx>w-278f -> flight.flapSetting=(flight.flapSetting+1)%4
-                    else -> flight.throttle=((xx-(w-260f))/224f).coerceIn(0f,1f)
+                    x > w-140f -> flight.paused = !flight.paused
+                    x > w-205f -> flight.gearDown = !flight.gearDown
+                    else -> flight.flapSetting = (flight.flapSetting+1)%4
                 }
-            } else if(yy>h-115f && xx<230f) {
-                flight.pitch=if(xx<116f) -0.12f else 0.12f
-                flight.roll=if(xx<116f) -0.18f else 0.18f
+            } else if (y > h-82f && x > w-278f) {
+                flight.throttle = ((x-(w-260f))/224f).coerceIn(0f,1f)
+            } else if (y > h-115f && x < 230f) {
+                flight.pitch = if (x < 116f) -0.12f else 0.12f
+            } else if (y > h-115f && x in 230f..430f) {
+                flight.roll = if (x < 330f) -0.18f else 0.18f
             }
-            invalidate(); return true
+            invalidate()
+            return true
         }
-        if(event.action==MotionEvent.ACTION_UP) { flight.pitch=0f; flight.roll=0f; invalidate(); return true }
+        if (event.action == MotionEvent.ACTION_MOVE) {
+            if (y > h-82f && x > w-278f && y < h-55f) {
+                flight.throttle = ((x-(w-260f))/224f).coerceIn(0f,1f)
+            } else if (y > h-115f && x < 230f) {
+                flight.pitch = if (x < 116f) -0.12f else 0.12f
+            } else if (y > h-115f && x in 230f..430f) {
+                flight.roll = if (x < 330f) -0.18f else 0.18f
+            }
+            invalidate()
+            return true
+        }
+        if (event.action == MotionEvent.ACTION_UP || event.action == MotionEvent.ACTION_CANCEL) {
+            flight.pitch = 0f
+            flight.roll = 0f
+            invalidate()
+            return true
+        }
         return true
     }
 }
