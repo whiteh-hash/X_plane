@@ -10,6 +10,7 @@ class MainActivity : Activity() {
     private lateinit var surface: GLSurfaceView
     private lateinit var hud: ProHudView
     private lateinit var menu: HangarMenuView
+    private lateinit var flightAudio: FlightAudio
     private val flightState = FlightState()
 
     @Suppress("DEPRECATION")
@@ -24,6 +25,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         immersiveMode()
+        flightAudio = FlightAudio()
         flightState.paused = true
         surface = GLSurfaceView(this).apply {
             setEGLContextClientVersion(3)
@@ -31,10 +33,11 @@ class MainActivity : Activity() {
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
             preserveEGLContextOnPause = true
         }
-        hud = ProHudView(this, flightState).apply { visibility = View.GONE }
+        hud = ProHudView(this, flightState, flightAudio).apply { visibility = View.GONE }
         menu = HangarMenuView(this, flightState) {
             flightState.resetFlight()
             flightState.paused = false
+            flightAudio.start()
             hud.visibility = View.VISIBLE
             menu.visibility = View.GONE
         }
@@ -51,6 +54,7 @@ class MainActivity : Activity() {
         if(hasFocus) immersiveMode()
     }
 
-    override fun onResume() { super.onResume(); surface.onResume() }
-    override fun onPause() { surface.onPause(); super.onPause() }
+    override fun onResume() { super.onResume(); surface.onResume(); if(::flightAudio.isInitialized && hud.visibility==View.VISIBLE) flightAudio.resume() }
+    override fun onPause() { if(::flightAudio.isInitialized) flightAudio.pause(); surface.onPause(); super.onPause() }
+    override fun onDestroy() { if(::flightAudio.isInitialized) flightAudio.release(); super.onDestroy() }
 }
