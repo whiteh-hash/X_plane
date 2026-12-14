@@ -287,17 +287,20 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         }
         drawBox(0f,groundY+0.19f,-27f+scroll,0.18f,0.025f,7.5f,runwayWhite)
         drawBox(0f,groundY+0.19f,18f+scroll,0.18f,0.025f,7.5f,runwayWhite)
+        val arrivalAirport = flight.distanceMeters >= 110000f
+        val terminalX = if(arrivalAirport) 18f else -18f
+        val towerX = if(arrivalAirport) 32f else -32f
         if (terminalModel != null) {
-            terminalModel?.drawStatic(flight,view,projection,-18f,groundY,-27f,15f)
+            terminalModel?.drawStatic(flight,view,projection,terminalX,groundY,-27f,15f)
         } else {
-            drawBox(-18f,groundY+0.65f,-27f,9f,1.2f,7f,floatArrayOf(0.68f,0.72f,0.75f,1f))
-            drawBox(-18f,groundY+1.35f,-27f,9.2f,0.25f,7.2f,floatArrayOf(0.24f,0.31f,0.38f,1f))
+            drawBox(terminalX,groundY+0.65f,-27f,9f,1.2f,7f,floatArrayOf(0.68f,0.72f,0.75f,1f))
+            drawBox(terminalX,groundY+1.35f,-27f,9.2f,0.25f,7.2f,floatArrayOf(0.24f,0.31f,0.38f,1f))
         }
         if (towerModel != null) {
-            towerModel?.drawStatic(flight,view,projection,-32f,groundY,-20f,4.5f)
+            towerModel?.drawStatic(flight,view,projection,towerX,groundY,-20f,4.5f)
         } else {
-            drawBox(-32f,groundY+1.8f,-20f,1.5f,3.6f,1.5f,floatArrayOf(0.72f,0.74f,0.76f,1f))
-            drawBox(-32f,groundY+3.8f,-20f,2f,0.45f,2f,floatArrayOf(0.18f,0.55f,0.68f,1f))
+            drawBox(towerX,groundY+1.8f,-20f,1.5f,3.6f,1.5f,floatArrayOf(0.72f,0.74f,0.76f,1f))
+            drawBox(towerX,groundY+3.8f,-20f,2f,0.45f,2f,floatArrayOf(0.18f,0.55f,0.68f,1f))
         }
         restoreCubeProgramAndBuffers()
         drawBox(11f, groundY+0.7f, -28f, 9f, 1.4f, 8f, floatArrayOf(0.64f,0.67f,0.69f,1f))
