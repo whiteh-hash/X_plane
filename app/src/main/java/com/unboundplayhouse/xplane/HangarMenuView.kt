@@ -49,15 +49,17 @@ class HangarMenuView(
         label(canvas,"HAITI AIRSPACE  •  FLIGHT OPERATIONS",50f,121f,11f,amber,true)
         panel(canvas,w-330f,28f,w-28f,198f)
         label(canvas,"MISSION BRIEFING",w-306f,57f,14f,cyan,true)
-        label(canvas,"01  PORT-AU-PRINCE  →  CAP-HAÏTIEN",w-306f,91f,13f,white,true)
-        label(canvas,"MTPP  /  Toussaint Louverture",w-306f,117f,11f,white,false)
-        label(canvas,"MTCH  /  Hugo Chávez International",w-306f,140f,11f,white,false)
-        label(canvas,"DISTANCE  130 KM     •     HAITI",w-306f,174f,11f,amber,true)
+        val mission=flight.currentMission
+        label(canvas,(flight.selectedMission+1).toString().padStart(2,'0')+"  "+mission.departureName+"  →  "+mission.arrivalName,w-306f,91f,13f,white,true)
+        label(canvas,mission.departureAirportCode+"  /  "+mission.departureName,w-306f,117f,10f,white,false)
+        label(canvas,mission.arrivalAirportCode+"  /  "+mission.arrivalName,w-306f,140f,10f,white,false)
+        label(canvas,"DISTANCE  "+(mission.distanceMeters/1000f).toInt()+" KM     •     HAITI",w-306f,174f,11f,amber,true)
         panel(canvas,28f,h-194f,w-28f,h-28f)
         label(canvas,"AIRCRAFT SELECTION",50f,h-160f,13f,cyan,true)
         label(canvas,aircraft[flight.selectedAircraft],50f,h-116f,23f,white,true)
         label(canvas,descriptions[flight.selectedAircraft],50f,h-91f,12f,white,false)
         button(canvas,50f,h-76f,188f,43f,"CHANGE AIRCRAFT")
+        button(canvas,250f,h-76f,178f,43f,"CHANGE ROUTE")
         button(canvas,w-250f,h-76f,196f,43f,"START FLIGHT")
         label(canvas,"MOBILE FLIGHT SIMULATOR  •  OFFLINE PLAY  •  ANDROID",50f,h-43f,9f,Color.LTGRAY,false)
         canvas.restoreToCount(save)
@@ -84,7 +86,8 @@ class HangarMenuView(
         if(event.action!=MotionEvent.ACTION_UP) return true
         val s=min(width/960f,height/540f)
         val x=event.x/s; val y=event.y/s; val w=width/s; val h=height/s
-        if(y>h-90f && x<270f) flight.selectedAircraft=(flight.selectedAircraft+1)%aircraft.size
+        if(y>h-90f && x<240f) flight.selectedAircraft=(flight.selectedAircraft+1)%aircraft.size
+        else if(y>h-90f && x in 240f..460f) flight.selectedMission=(flight.selectedMission+1)%HaitiMissions.all.size
         else if(y>h-90f && x>w-270f) onLaunch()
         invalidate()
         return true
