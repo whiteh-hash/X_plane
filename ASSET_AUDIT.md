@@ -1,6 +1,6 @@
 # Asset audit — X_plane
 
-Status: six CC0 GLB assets are wired into the Android build and runtime loader. The build downloads them from their original public-domain sources; successful CI packaging is the verification gate.
+Status: seven CC0 GLB assets are wired into the Android build and runtime loader. The build downloads them from their original public-domain sources; successful CI packaging is the verification gate.
 
 ## License gate
 
@@ -33,7 +33,7 @@ Source catalog: https://mint.gg/free-3d-models/collection/airport
 
 ## Models wired into the Android asset pipeline
 
-The Android Actions workflow and the local Gradle pre-build task now fetch these six static GLB files from their published CC0 originals. The GLB loader draws only the selected aircraft model plus the airport terminal and tower, so it does not keep all four aircraft meshes resident at once.
+The Android Actions workflow and the local Gradle pre-build task now fetch these seven static GLB files from their published CC0 originals. The GLB loader draws the selected aircraft, airport terminal, control tower and one instanced palm-tree model. It does not keep all four aircraft meshes resident at once.
 
 | Bundled model | Published file size | Triangles | License | Runtime use |
 |---|---:|---:|---|---|
@@ -43,6 +43,7 @@ The Android Actions workflow and the local Gradle pre-build task now fetch these
 | Regional Jet Airliner | 1.8 MB | 19,764 | CC0 1.0 | Aircraft 4 |
 | Airport Terminal Building | 2.5 MB | 18,626 | CC0 1.0 | MTPP scenery |
 | Airport Control Tower | 2.2 MB | 19,166 | CC0 1.0 | MTPP scenery |
+| Palm Tree | 3.4 MB | 19,100 | CC0 1.0 | Tropical vegetation instances |
 
 The models contain embedded textures. The custom Android glTF 2.0 loader reads position, normal, UV and index accessors, uploads the base-colour texture, and renders through OpenGL ES 3.0. Aircraft are loaded on demand when selected; airport models are loaded at scene initialization. The aircraft assets are static meshes without flight-control animation or rigging, so control surfaces and landing gear are still represented by simulation state rather than model animations.
 
