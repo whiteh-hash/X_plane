@@ -138,7 +138,7 @@ class GlbModel(context: Context, assetPath: String) {
 
     fun draw(flight:FlightState,view:FloatArray,projection:FloatArray) {
         Matrix.setIdentityM(modelMatrix,0)
-        Matrix.rotateM(modelMatrix,0,180f+flight.headingDegrees-8f,0f,1f,0f)
+        Matrix.rotateM(modelMatrix,0,180f,0f,1f,0f)
         Matrix.rotateM(modelMatrix,0,Math.toDegrees(flight.roll.toDouble()).toFloat(),0f,0f,1f)
         Matrix.rotateM(modelMatrix,0,Math.toDegrees(flight.pitch.toDouble()).toFloat(),1f,0f,0f)
         Matrix.translateM(modelMatrix,0,0f,-0.10f,0f)
