@@ -40,6 +40,8 @@ Source catalog: https://mint.gg/free-3d-models/collection/airport
 
 ## Geography and route
 
+- Haiti outline: Natural Earth 1:50m country geometry, public domain, sourced from https://github.com/AshKyd/geojson-regions/blob/master/public/countries/50m/HTI.geojson. A simplified mainland coordinate ring is now bundled in `HaitiMapData.kt` and used by the HUD. It is a country-scale outline, not survey-grade boundary data.
+
 Initial mission: MTPP Toussaint Louverture International Airport (Port-au-Prince) to MTCH Hugo Chávez International Airport (Cap-Haïtien). Map labels should use real Haitian place names; the current HUD polygon is only a placeholder and must be replaced by a verified Haiti outline and geographically positioned route data.
 
 ## Audit result
