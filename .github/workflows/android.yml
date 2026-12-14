@@ -17,6 +17,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Fetch verified CC0 aircraft model
+        run: |
+          mkdir -p app/src/main/assets/aircraft
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://cdn.mint.gg/owned-artifacts/2f90c9ea2438df6de3852745948e02bdd1d4df1a662cb8b12c14a043eb5fc2cc \
+            -o app/src/main/assets/aircraft/commercial-passenger-airliner.glb
+          test "$(stat -c%s app/src/main/assets/aircraft/commercial-passenger-airliner.glb)" -gt 1000000
       - name: Build debug APK
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - uses: actions/upload-artifact@v4
