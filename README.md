@@ -15,7 +15,7 @@ Android-native flight-simulator project by Unbound Playhouse. The current build 
 
 ## Current limitations — do not mistake these for completed features
 - Four static CC0 aircraft GLB models are downloaded during the build and loaded on demand with a custom glTF 2.0 OpenGL renderer. Aircraft meshes are textured and shaded, but control-surface/gear animation and detailed interactive cockpit interiors are still pending.
-- MTPP scenery now includes CC0 textured GLB terminal and control tower models, plus runway thresholds, touchdown-zone markings and edge lights. Runway, apron, hills and surrounding landscape remain procedural; accurate Haiti elevation and satellite-derived ground textures are still pending.
+- MTPP scenery now includes CC0 textured GLB terminal, control tower and instanced tropical palm trees, plus runway thresholds, touchdown-zone markings and edge lights. Runway, apron, hills and surrounding landscape remain procedural; accurate Haiti elevation and satellite-derived ground textures are still pending.
 - The HUD now uses a simplified Natural Earth 1:50m Haiti mainland outline with geographic place coordinates; the moving aircraft marker follows the initial MTPP–MTCH route. It is not yet a full terrain-following moving map or navigation database.
 - Cockpit view is a camera perspective, not yet a modeled interactive cockpit with functional instruments.
 - The bundled airport and aircraft models are static GLB meshes; dynamic traffic, jet bridges, ground vehicles and additional airport props remain pending. See [ASSET_AUDIT.md](ASSET_AUDIT.md) for exact sources and license details.
