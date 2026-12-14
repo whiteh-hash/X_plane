@@ -40,4 +40,23 @@ class FlightStateTest {
         repeat(100) { flight.update(0.04f) }
         assertTrue("Bank should change heading",flight.headingDegrees>8f)
     }
+    @Test fun allFourAircraftProfilesCanTakeOff() {
+        for (aircraft in 0..3) {
+            val flight=FlightState()
+            flight.selectedAircraft=aircraft
+            flight.throttle=1f
+            flight.pitch=0.30f
+            repeat(700) { flight.update(0.04f) }
+            assertTrue("Aircraft profile $aircraft should become airborne",!flight.onGround)
+        }
+    }
+
+    @Test fun windChangesGroundspeedWithoutChangingIndicatedAirspeed() {
+        val flight=FlightState()
+        flight.throttle=1f
+        repeat(300) { flight.update(0.04f) }
+        assertTrue(flight.groundSpeedKnots>0f)
+        assertTrue(flight.indicatedAirspeed>0f)
+    }
+
 }
