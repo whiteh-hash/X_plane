@@ -39,6 +39,8 @@ jobs:
           test "$(stat -c%s app/src/main/assets/aircraft/airport-control-tower.glb)" -gt 1000000
           test "$(stat -c%s app/src/main/assets/aircraft/palm-tree.glb)" -gt 1000000
           test "$(stat -c%s app/src/main/assets/aircraft/airliner-cockpit.glb)" -gt 1000000
+      - name: Validate GLB structure, embedded textures and SHA-256 pins
+        run: python3 tools/verify_glb_assets.py
       - name: Build debug APK
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - uses: actions/upload-artifact@v4
