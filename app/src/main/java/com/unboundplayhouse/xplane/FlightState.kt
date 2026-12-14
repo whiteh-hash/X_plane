@@ -61,7 +61,7 @@ class FlightState {
         elapsed += dt
         val maxSpeed = when (selectedAircraft) { 1 -> 145f; 2 -> 245f; else -> 72f }
         val thrustAcceleration = when (selectedAircraft) { 1 -> 5.8f; 2 -> 7.2f; else -> 3.2f }
-        val dragCoefficient = when (selectedAircraft) { 1 -> 0.010f; 2 -> 0.008f; else -> 0.014f }
+        val dragCoefficient = when (selectedAircraft) { 1 -> 0.00040f; 2 -> 0.00012f; else -> 0.00055f }
         val thrust = throttle.coerceIn(0f,1f) * thrustAcceleration
         val drag = dragCoefficient * speedMps * speedMps
         val rollingResistance = if (onGround) 0.16f else 0.025f
