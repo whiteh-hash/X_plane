@@ -138,7 +138,7 @@ class GlbModel(context: Context, assetPath: String) {
         Matrix.rotateM(modelMatrix,0,Math.toDegrees(flight.roll.toDouble()).toFloat(),0f,0f,1f)
         Matrix.rotateM(modelMatrix,0,Math.toDegrees(flight.pitch.toDouble()).toFloat(),1f,0f,0f)
         Matrix.translateM(modelMatrix,0,0f,-0.10f,0f)
-        Matrix.scaleM(modelMatrix,0,1.85f,1.85f,1.85f)
+        Matrix.scaleM(modelMatrix,0,3.5f,3.5f,3.5f)
         Matrix.multiplyMM(viewModel,0,view,0,modelMatrix,0)
         Matrix.multiplyMM(mvp,0,projection,0,viewModel,0)
         GLES30.glUniformMatrix4fv(mvpLocation,1,false,mvp,0)
