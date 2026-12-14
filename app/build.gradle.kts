@@ -73,6 +73,18 @@ val downloadAircraftModels by tasks.registering {
             }
         }
     }
+    models.forEach { (name, _) ->
+        val target = layout.projectDirectory.file("src/main/assets/aircraft/" + name).asFile
+        require(target.exists() && target.length() > 1_000_000L) { "Required GLB asset missing or too small: " + name }
+        target.inputStream().use { input ->
+            val header = ByteArray(12)
+            require(input.read(header) == 12) { "GLB header is truncated: " + name }
+            val magic = (header[0].toInt() and 255) or ((header[1].toInt() and 255) shl 8) or ((header[2].toInt() and 255) shl 16) or ((header[3].toInt() and 255) shl 24)
+            val version = (header[4].toInt() and 255) or ((header[5].toInt() and 255) shl 8) or ((header[6].toInt() and 255) shl 16) or ((header[7].toInt() and 255) shl 24)
+            require(magic == 0x46546C67 && version == 2) { "Invalid GLB 2.0 asset: " + name }
+        }
+        logger.lifecycle("Verified required GLB: " + name)
+    }
 }
 
 tasks.named("preBuild").configure {
