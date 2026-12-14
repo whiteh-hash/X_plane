@@ -8,10 +8,9 @@ import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
-import kotlin.math.cos
-import kotlin.math.sin
 
-class FlightRenderer : GLSurfaceView.Renderer {
+class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
+    private var drawingAircraft = false
     private var program = 0
     private var position = 0
     private var color = 0
@@ -68,7 +67,13 @@ class FlightRenderer : GLSurfaceView.Renderer {
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        frame += 0.012f
+        if (!flight.paused) {
+            frame += 0.012f
+            flight.indicatedAirspeed = 55f + flight.throttle * 150f
+            flight.altitudeFeet = (flight.altitudeFeet + flight.pitch * 8f).coerceAtLeast(0f)
+            flight.headingDegrees = (flight.headingDegrees + flight.roll * 0.35f + 360f) % 360f
+            flight.verticalSpeed = flight.pitch * 1800f
+        }
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         GLES30.glUseProgram(program)
         drawBox(0f, -1.7f, -3f, 38f, 0.12f, 32f, floatArrayOf(0.12f,0.38f,0.25f,1f))
@@ -78,12 +83,14 @@ class FlightRenderer : GLSurfaceView.Renderer {
     }
 
     private fun drawAircraft() {
+        drawingAircraft = true
         drawBox(0f, 0f, 0f, 0.42f, 0.38f, 3.8f, floatArrayOf(0.88f,0.91f,0.94f,1f))
         drawBox(0f, -0.03f, 0.1f, 7.2f, 0.12f, 1.05f, floatArrayOf(0.78f,0.84f,0.90f,1f))
         drawBox(0f, 0.27f, 1.35f, 2.25f, 0.08f, 0.72f, floatArrayOf(0.18f,0.38f,0.68f,1f))
         drawBox(0f, 0.34f, 1.62f, 0.12f, 0.75f, 0.45f, floatArrayOf(0.16f,0.34f,0.63f,1f))
         drawBox(-1.42f, -0.38f, -0.35f, 0.62f, 0.58f, 0.75f, floatArrayOf(0.28f,0.31f,0.35f,1f))
         drawBox(1.42f, -0.38f, -0.35f, 0.62f, 0.58f, 0.75f, floatArrayOf(0.28f,0.31f,0.35f,1f))
+        drawingAircraft = false
     }
 
     private fun drawBox(x: Float, y: Float, z: Float, sx: Float, sy: Float, sz: Float, rgba: FloatArray) {
@@ -103,6 +110,10 @@ class FlightRenderer : GLSurfaceView.Renderer {
         val buffer = ByteBuffer.allocateDirect(data.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         buffer.put(data).position(0)
         Matrix.setIdentityM(model, 0)
+        if (drawingAircraft) {
+            Matrix.rotateM(model, 0, Math.toDegrees(flight.roll.toDouble()).toFloat(), 0f, 0f, 1f)
+            Matrix.rotateM(model, 0, Math.toDegrees(flight.pitch.toDouble()).toFloat(), 1f, 0f, 0f)
+        }
         Matrix.multiplyMM(mvp, 0, view, 0, model, 0)
         val finalMvp = FloatArray(16)
         Matrix.multiplyMM(finalMvp, 0, projection, 0, mvp, 0)
