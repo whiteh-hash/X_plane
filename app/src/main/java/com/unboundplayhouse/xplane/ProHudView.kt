@@ -1,0 +1,118 @@
+package com.unboundplayhouse.xplane
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.view.MotionEvent
+import android.view.View
+import kotlin.math.min
+
+class ProHudView(context: Context) : View(context) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    var flightPitch = 0f
+    var flightRoll = 0f
+    var throttle = 0.62f
+    var onFlightInput: ((Float, Float, Float) -> Unit)? = null
+    private var flap = 0
+    private var gearDown = true
+    private var paused = false
+    private val cyan = Color.rgb(57, 220, 232)
+    private val amber = Color.rgb(255, 177, 55)
+    private val panel = Color.argb(210, 5, 17, 31)
+    private val line = Color.argb(180, 78, 150, 177)
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val s = min(width / 960f, height / 540f)
+        val save = canvas.save()
+        canvas.scale(s, s)
+        val w = width / s; val h = height / s
+        drawPanel(canvas, 18f, 16f, 358f, 98f)
+        text(canvas, "XPLANE  /  FLIGHT DECK", 34f, 39f, 13f, cyan, true)
+        text(canvas, "IAS     248 kt       ALT   3,500 ft", 34f, 64f, 17f, Color.WHITE, true)
+        text(canvas, "HDG   087°      VS   +420 ft/min", 34f, 86f, 13f, Color.LTGRAY)
+        drawPanel(canvas, w-258f, 16f, w-18f, 204f)
+        text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
+        drawHaitiMap(canvas, w-242f, 55f, 205f, 130f)
+        text(canvas, "PAP  •  CAP  •  GNA  •  JAK", w-242f, 202f, 10f, Color.LTGRAY)
+        drawPanel(canvas, w/2-92f, 18f, w/2+92f, 78f)
+        text(canvas, "ATTITUDE  /  FLIGHT DIRECTOR", w/2-78f, 38f, 10f, cyan, true)
+        drawHorizon(canvas, w/2, 59f)
+        drawPanel(canvas, 18f, h-112f, 218f, h-18f)
+        text(canvas, "FLIGHT CONTROLS", 32f, h-88f, 12f, cyan, true)
+        drawButton(canvas, 32f, h-73f, 82f, 48f, "PITCH")
+        drawButton(canvas, 122f, h-73f, 82f, 48f, "BANK")
+        drawPanel(canvas, w-278f, h-112f, w-18f, h-18f)
+        text(canvas, "THROTTLE  /  " + (throttle*100).toInt() + "%", w-260f, h-88f, 12f, cyan, true)
+        p.color = Color.DKGRAY; canvas.drawRoundRect(w-260f,h-72f,w-36f,h-61f,6f,6f,p)
+        p.color = amber; canvas.drawRoundRect(w-260f,h-72f,w-260f+224f*throttle,h-61f,6f,6f,p)
+        drawButton(canvas,w-260f,h-52f,65f,28f,"FLAPS " + flap)
+        drawButton(canvas,w-188f,h-52f,65f,28f,if(gearDown) "GEAR DN" else "GEAR UP")
+        drawButton(canvas,w-116f,h-52f,98f,28f,if(paused) "RESUME" else "PAUSE")
+        text(canvas, "A/T ARM", w-255f, 34f, 9f, amber, true)
+        text(canvas, "ENG 1  92%     ENG 2  92%", w-255f, 49f, 9f, Color.WHITE)
+        canvas.restoreToCount(save)
+    }
+
+    private fun drawPanel(c: Canvas,l:Float,t:Float,r:Float,b:Float) {
+        p.color=panel; p.style=Paint.Style.FILL; c.drawRoundRect(l,t,r,b,12f,12f,p)
+        p.color=line; p.style=Paint.Style.STROKE; p.strokeWidth=1.2f; c.drawRoundRect(l,t,r,b,12f,12f,p); p.style=Paint.Style.FILL
+    }
+    private fun text(c:Canvas,str:String,x:Float,y:Float,size:Float,color:Int,bold:Boolean=false) {
+        p.color=color; p.textSize=size; p.typeface=if(bold) android.graphics.Typeface.create("sans-serif-condensed",1) else android.graphics.Typeface.create("sans-serif",0)
+        c.drawText(str,x,y,p)
+    }
+    private fun drawButton(c:Canvas,x:Float,y:Float,w:Float,h:Float,label:String) {
+        p.color=Color.argb(225,18,39,57); c.drawRoundRect(x,y,x+w,y+h,7f,7f,p)
+        p.color=amber; p.style=Paint.Style.STROKE; p.strokeWidth=1f; c.drawRoundRect(x,y,x+w,y+h,7f,7f,p); p.style=Paint.Style.FILL
+        p.color=Color.WHITE; p.textSize=10f; p.typeface=android.graphics.Typeface.DEFAULT_BOLD
+        c.drawText(label,x+8f,y+h/2+4f,p)
+    }
+    private fun drawHorizon(c:Canvas,cx:Float,cy:Float) {
+        p.color=Color.WHITE; p.style=Paint.Style.STROKE; p.strokeWidth=1.4f
+        c.drawCircle(cx,cy,13f,p); c.drawLine(cx-24f,cy,cx-8f,cy,p); c.drawLine(cx+8f,cy,cx+24f,cy,p)
+        p.color=amber; c.drawLine(cx-7f,cy,cx+7f,cy,p); p.style=Paint.Style.FILL
+    }
+    private fun drawHaitiMap(c:Canvas,x:Float,y:Float,w:Float,h:Float) {
+        val path=Path().apply {
+            moveTo(x+w*.04f,y+h*.55f); lineTo(x+w*.18f,y+h*.40f); lineTo(x+w*.31f,y+h*.44f)
+            lineTo(x+w*.43f,y+h*.29f); lineTo(x+w*.57f,y+h*.31f); lineTo(x+w*.68f,y+h*.12f)
+            lineTo(x+w*.84f,y+h*.20f); lineTo(x+w*.94f,y+h*.42f); lineTo(x+w*.86f,y+h*.57f)
+            lineTo(x+w*.92f,y+h*.72f); lineTo(x+w*.77f,y+h*.82f); lineTo(x+w*.62f,y+h*.74f)
+            lineTo(x+w*.48f,y+h*.91f); lineTo(x+w*.32f,y+h*.77f); lineTo(x+w*.18f,y+h*.84f)
+            lineTo(x+w*.08f,y+h*.68f); close()
+        }
+        p.color=Color.argb(45,40,220,142); c.drawPath(path,p)
+        p.color=Color.rgb(39,220,139); p.style=Paint.Style.STROKE; p.strokeWidth=2f; c.drawPath(path,p); p.style=Paint.Style.FILL
+        val places = listOf(Triple("PAP",.63f,.64f),Triple("CAP",.83f,.20f),Triple("GNA",.40f,.43f),Triple("JAK",.70f,.82f),Triple("CYA",.23f,.76f))
+        places.forEach { item ->
+            val px=x+w*item.second; val py=y+h*item.third
+            p.color=amber; c.drawCircle(px,py,3f,p); text(c,item.first,px+4f,py-4f,8f,Color.WHITE,true)
+        }
+        p.color=Color.WHITE; c.drawCircle(x+w*.58f,y+h*.57f,4f,p)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if(event.action==MotionEvent.ACTION_DOWN || event.action==MotionEvent.ACTION_MOVE) {
+            val s=min(width/960f,height/540f); val xx=event.x/s; val yy=event.y/s
+            val w=width/s; val h=height/s
+            if(yy>h-115f && xx>w-280f) {
+                when {
+                    yy>h-58f && xx>w-140f -> paused=!paused
+                    yy>h-58f && xx>w-205f -> gearDown=!gearDown
+                    yy>h-58f && xx>w-278f -> flap=(flap+1)%4
+                    else -> throttle=((xx-(w-260f))/224f).coerceIn(0f,1f)
+                }
+            } else if(yy>h-115f && xx<230f) {
+                flightPitch=if(xx<116f) -0.12f else 0.12f
+                flightRoll=if(xx<116f) -0.18f else 0.18f
+            }
+            onFlightInput?.invoke(flightPitch,flightRoll,throttle)
+            invalidate(); return true
+        }
+        if(event.action==MotionEvent.ACTION_UP) { flightPitch=0f; flightRoll=0f; invalidate(); return true }
+        return true
+    }
+}
