@@ -27,7 +27,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         drawPanel(canvas, 18f, 16f, 358f, 98f)
         text(canvas, "XPLANE  /  HAITI AIRSPACE", 34f, 39f, 13f, cyan, true)
         text(canvas, "IAS     " + flight.indicatedAirspeed.toInt() + " kt       ALT   " + flight.altitudeFeet.toInt() + " ft", 34f, 64f, 17f, Color.WHITE, true)
-        text(canvas, "HDG   " + flight.headingDegrees.toInt() + "°      VS   " + flight.verticalSpeed.toInt() + " ft/min", 34f, 86f, 13f, Color.LTGRAY)
+        text(canvas, "GS   " + flight.groundSpeedKnots.toInt() + " kt   HDG " + flight.headingDegrees.toInt() + "°   VS " + flight.verticalSpeed.toInt(), 34f, 86f, 13f, Color.LTGRAY)
         text(canvas, flight.phase, 374f, 39f, 12f, amber, true)
         drawPanel(canvas, w-258f, 16f, w-18f, 220f)
         text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
@@ -56,7 +56,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         drawButton(canvas,w-188f,h-52f,65f,28f,if(flight.selectedAircraft==0) "GEAR FIXED" else if(flight.gearDown) "GEAR DN" else "GEAR UP")
         drawButton(canvas,w-116f,h-52f,98f,28f,if(flight.paused) "RESUME" else "PAUSE")
         text(canvas, "ENGINE POWER", w-255f, 34f, 9f, amber, true)
-        text(canvas, "THRUST  " + flight.enginePercent + "%     FLAPS  " + flight.flapSetting, w-255f, 49f, 9f, Color.WHITE)
+        text(canvas, "THRUST  " + flight.enginePercent + "%   WIND " + flight.windDirectionDegrees.toInt() + "°/" + flight.windSpeedKnots.toInt() + "kt, w-255f, 49f, 9f, Color.WHITE)
         if (flight.stallWarning) text(canvas, "STALL  /  INCREASE SPEED", w-255f, 64f, 9f, Color.RED, true)
         if (flight.overspeedWarning) text(canvas, "OVERSPEED", w-255f, 76f, 9f, Color.RED, true)
         if (flight.crash || flight.missionComplete) {
