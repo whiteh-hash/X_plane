@@ -30,9 +30,24 @@ Source catalog: https://mint.gg/free-3d-models/collection/airport
 | Airport Fire Truck | 1.9 MB | 19,216 | CC0 1.0 | Ground service |
 | Airport Shuttle Bus | 2.1 MB | 19,832 | CC0 1.0 | Airport traffic |
 
+## Models wired into the Android asset pipeline
+
+The Android Actions workflow and the local Gradle pre-build task now fetch these six static GLB files from their published CC0 originals. The GLB loader draws only the selected aircraft model plus the airport terminal and tower, so it does not keep all four aircraft meshes resident at once.
+
+| Bundled model | Published file size | Triangles | License | Runtime use |
+|---|---:|---:|---|---|
+| High Wing Bush Plane | 2.0 MB | 19,406 | CC0 1.0 | Aircraft 1 |
+| Vintage Propeller Airliner | 1.9 MB | 19,366 | CC0 1.0 | Aircraft 2 |
+| Commercial Passenger Airliner | 1.9 MB | 19,904 | CC0 1.0 | Aircraft 3 |
+| Regional Jet Airliner | 1.8 MB | 19,764 | CC0 1.0 | Aircraft 4 |
+| Airport Terminal Building | 2.5 MB | 18,626 | CC0 1.0 | MTPP scenery |
+| Airport Control Tower | 2.2 MB | 19,166 | CC0 1.0 | MTPP scenery |
+
+The models contain embedded textures. The custom Android glTF 2.0 loader reads position, normal, UV and index accessors, uploads the base-colour texture, and renders through OpenGL ES 3.0. Aircraft are loaded on demand when selected; airport models are loaded at scene initialization. The aircraft assets are static meshes without flight-control animation or rigging, so control surfaces and landing gear are still represented by simulation state rather than model animations.
+
 ## Integration constraints
 
-- The current Android renderer is custom OpenGL ES 3.0 and does not yet load GLB/glTF.
+- The current Android renderer is custom OpenGL ES 3.0 with a minimal glTF 2.0 GLB loader for the bundled static meshes.
 - Do not put a GLB into assets and claim it is in-game without a parser and a visible render path.
 - Preferred next technical step: integrate a small, audited glTF 2.0 runtime or convert source GLBs offline to a compact indexed mesh + KTX2/PNG textures. Preserve CC0 notices and original source metadata.
 - Keep texture resolution and mip levels appropriate for 2–3 GB RAM devices; use LODs and frustum culling before adding multiple aircraft and airport props.
