@@ -15,6 +15,9 @@ class FlightState {
     @Volatile var gearDown: Boolean = true
     @Volatile var paused: Boolean = false
     @Volatile var indicatedAirspeed: Float = 0f
+    @Volatile var groundSpeedKnots: Float = 0f
+    @Volatile var windSpeedKnots: Float = 8f
+    @Volatile var windDirectionDegrees: Float = 110f
     @Volatile var altitudeFeet: Float = 0f
     @Volatile var headingDegrees: Float = 87f
     @Volatile var verticalSpeed: Float = 0f
@@ -47,7 +50,7 @@ class FlightState {
     fun resetFlight() {
         pitch = 0f; roll = 0f; throttle = 0f
         flapSetting = 1; gearDown = true; paused = false
-        indicatedAirspeed = 0f; altitudeFeet = 0f; verticalSpeed = 0f
+        indicatedAirspeed = 0f; groundSpeedKnots = 0f; altitudeFeet = 0f; verticalSpeed = 0f
         distanceMeters = 0f; phase = "PARKED"; enginePercent = 0
         onGround = true; stallWarning = false; overspeedWarning = false
         landingScore = 0; missionComplete = false; crash = false
@@ -108,7 +111,11 @@ class FlightState {
         val turnRate = (9.81f * kotlin.math.tan(bank.toDouble()) / max(speedMps,12f)).toFloat()
         headingRadians = (headingRadians + turnRate*dt + Math.PI*2) % (Math.PI*2)
         headingDegrees = Math.toDegrees(headingRadians).toFloat()
-        if (!onGround) distanceMeters += speedMps*dt
+        val windRelative=Math.toRadians((windDirectionDegrees-headingDegrees).toDouble())
+        val headwind=windSpeedKnots*0.514444f*kotlin.math.cos(windRelative).toFloat()
+        val groundSpeed=(speedMps-headwind).coerceAtLeast(0f)
+        groundSpeedKnots=groundSpeed*1.94384f
+        if (!onGround) distanceMeters += groundSpeed*dt
         altitudeFeet = altitudeMeters*3.28084f
         verticalSpeed = verticalSpeedMps*196.85f
         phase = when {
