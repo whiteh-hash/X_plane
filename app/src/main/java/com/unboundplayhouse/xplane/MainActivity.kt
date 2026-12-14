@@ -29,7 +29,7 @@ class MainActivity : Activity() {
         flightState.paused = true
         surface = GLSurfaceView(this).apply {
             setEGLContextClientVersion(3)
-            setRenderer(FlightRenderer(flightState))
+            setRenderer(FlightRenderer(this@MainActivity,flightState))
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
             preserveEGLContextOnPause = true
         }
