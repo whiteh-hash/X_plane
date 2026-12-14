@@ -9,6 +9,7 @@ import android.opengl.GLSurfaceView
 class MainActivity : Activity() {
     private lateinit var surface: GLSurfaceView
     private lateinit var hud: ProHudView
+    private val flightState = FlightState()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,20 +20,16 @@ class MainActivity : Activity() {
         )
         surface = GLSurfaceView(this).apply {
             setEGLContextClientVersion(3)
-            setRenderer(FlightRenderer())
+            setRenderer(FlightRenderer(flightState))
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
             preserveEGLContextOnPause = true
         }
-        hud = ProHudView(this)
+        hud = ProHudView(this, flightState)
         val root = FrameLayout(this)
         root.addView(surface, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
-        hud.onFlightInput = { pitch, roll, throttle ->
-            hud.flightPitch = pitch
-            hud.flightRoll = roll
-            hud.throttle = throttle
-        }
+
     }
 
     override fun onResume() { super.onResume(); surface.onResume() }
