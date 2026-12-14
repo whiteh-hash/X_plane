@@ -27,6 +27,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/3ff748b22f7e8c63afecdd97421bcf81c8d9490cd3100fcbd8b06037a730db85 -o app/src/main/assets/aircraft/airport-terminal.glb
           curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/c9c9b1b9a43743bdd6a8a2b709f1251912cc5521fe824a6c489f9c107366b5d4 -o app/src/main/assets/aircraft/airport-control-tower.glb
           curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/0a2d550bda23727dbfe230ea8859ae7fe8587d850e653f1fe4bcbc9f9b60f25f -o app/src/main/assets/aircraft/palm-tree.glb
+          curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/fef243ff8c6a6ea9d4664f84b8f5cdf6f5890de0badfde3a72678ba5e5950dde -o app/src/main/assets/aircraft/airliner-cockpit.glb
           test "$(stat -c%s app/src/main/assets/aircraft/high-wing-bush-plane.glb)" -gt 1000000
           test "$(stat -c%s app/src/main/assets/aircraft/vintage-propeller-airliner.glb)" -gt 1000000
           test "$(stat -c%s app/src/main/assets/aircraft/commercial-passenger-airliner.glb)" -gt 1000000
@@ -34,6 +35,7 @@ jobs:
           test "$(stat -c%s app/src/main/assets/aircraft/airport-terminal.glb)" -gt 1000000
           test "$(stat -c%s app/src/main/assets/aircraft/airport-control-tower.glb)" -gt 1000000
           test "$(stat -c%s app/src/main/assets/aircraft/palm-tree.glb)" -gt 1000000
+          test "$(stat -c%s app/src/main/assets/aircraft/airliner-cockpit.glb)" -gt 1000000
       - name: Build debug APK
         run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - uses: actions/upload-artifact@v4
