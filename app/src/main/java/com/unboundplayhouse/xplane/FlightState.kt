@@ -129,6 +129,8 @@ class FlightState {
             onGround && speedMps < 1f -> "PARKED"
             onGround -> "TAKEOFF ROLL"
             stallWarning -> "STALL WARNING"
+            distanceMeters >= 110000f && !onGround && verticalSpeedMps < 0f -> "FINAL APPROACH  /  MTCH"
+            distanceMeters >= 110000f && !onGround -> "ARRIVAL SECTOR  /  MTCH"
             verticalSpeed > 150f -> "CLIMB"
             verticalSpeed < -150f -> "DESCENT"
             else -> "CRUISE"
