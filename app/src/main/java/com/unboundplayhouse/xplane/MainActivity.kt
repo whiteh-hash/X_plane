@@ -33,7 +33,11 @@ class MainActivity : Activity() {
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
             preserveEGLContextOnPause = true
         }
-        hud = ProHudView(this, flightState, flightAudio).apply { visibility = View.GONE }
+        hud = ProHudView(this, flightState, flightAudio) {
+            flightState.paused = true
+            hud.visibility = View.GONE
+            menu.visibility = View.VISIBLE
+        }.apply { visibility = View.GONE }
         menu = HangarMenuView(this, flightState) {
             flightState.resetFlight()
             flightState.paused = false
