@@ -31,7 +31,7 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         drawPanel(canvas, w-258f, 16f, w-18f, 204f)
         text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
         drawHaitiMap(canvas, w-242f, 55f, 205f, 130f)
-        text(canvas, "PORT-AU-PRINCE  /  CAP-HAÏTIEN", w-242f, 202f, 10f, Color.LTGRAY)
+        text(canvas, "MTPP PORT-AU-PRINCE  /  MTCH CAP-HAÏTIEN", w-242f, 202f, 10f, Color.LTGRAY)
         drawPanel(canvas, w/2-92f, 18f, w/2+92f, 78f)
         text(canvas, "ATTITUDE  /  FLIGHT DIRECTOR", w/2-78f, 38f, 10f, cyan, true)
         drawHorizon(canvas, w/2, 59f)
@@ -99,16 +99,16 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
     }
     private fun drawHaitiMap(c:Canvas,x:Float,y:Float,w:Float,h:Float) {
         val path=Path().apply {
-            moveTo(x+w*.04f,y+h*.55f); lineTo(x+w*.18f,y+h*.40f); lineTo(x+w*.31f,y+h*.44f)
-            lineTo(x+w*.43f,y+h*.29f); lineTo(x+w*.57f,y+h*.31f); lineTo(x+w*.68f,y+h*.12f)
-            lineTo(x+w*.84f,y+h*.20f); lineTo(x+w*.94f,y+h*.42f); lineTo(x+w*.86f,y+h*.57f)
-            lineTo(x+w*.92f,y+h*.72f); lineTo(x+w*.77f,y+h*.82f); lineTo(x+w*.62f,y+h*.74f)
-            lineTo(x+w*.48f,y+h*.91f); lineTo(x+w*.32f,y+h*.77f); lineTo(x+w*.18f,y+h*.84f)
-            lineTo(x+w*.08f,y+h*.68f); close()
+            moveTo(x+w*.03f,y+h*.52f); lineTo(x+w*.14f,y+h*.38f); lineTo(x+w*.29f,y+h*.31f)
+            lineTo(x+w*.44f,y+h*.21f); lineTo(x+w*.66f,y+h*.18f); lineTo(x+w*.84f,y+h*.27f)
+            lineTo(x+w*.97f,y+h*.43f); lineTo(x+w*.89f,y+h*.55f); lineTo(x+w*.77f,y+h*.57f)
+            lineTo(x+w*.65f,y+h*.67f); lineTo(x+w*.49f,y+h*.62f); lineTo(x+w*.38f,y+h*.77f)
+            lineTo(x+w*.27f,y+h*.94f); lineTo(x+w*.16f,y+h*.84f); lineTo(x+w*.20f,y+h*.68f)
+            lineTo(x+w*.11f,y+h*.62f); close()
         }
         p.color=Color.argb(45,40,220,142); c.drawPath(path,p)
         p.color=Color.rgb(39,220,139); p.style=Paint.Style.STROKE; p.strokeWidth=2f; c.drawPath(path,p); p.style=Paint.Style.FILL
-        val places = listOf(Triple("PAP",.63f,.64f),Triple("CAP",.83f,.20f),Triple("GNA",.40f,.43f),Triple("JAK",.70f,.82f),Triple("CYA",.23f,.76f))
+        val places = listOf(Triple("PAP",.59f,.62f),Triple("CAP",.84f,.30f),Triple("GNA",.43f,.38f),Triple("JAK",.68f,.70f),Triple("CYA",.22f,.82f))
         places.forEach { item ->
             val px=x+w*item.second; val py=y+h*item.third
             p.color=amber; c.drawCircle(px,py,3f,p); text(c,item.first,px+4f,py-4f,8f,Color.WHITE,true)
