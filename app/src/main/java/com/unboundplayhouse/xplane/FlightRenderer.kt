@@ -11,6 +11,8 @@ import javax.microedition.khronos.opengles.GL10
 
 class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
     private var drawingAircraft = false
+    private var drawingWorld = false
+    private var lastFrameNanos = 0L
     private var program = 0
     private var position = 0
     private var color = 0
@@ -67,19 +69,45 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
     }
 
     override fun onDrawFrame(gl: GL10?) {
-        if (!flight.paused) {
-            frame += 0.012f
-            flight.indicatedAirspeed = 55f + flight.throttle * 150f
-            flight.altitudeFeet = (flight.altitudeFeet + flight.pitch * 8f).coerceAtLeast(0f)
-            flight.headingDegrees = (flight.headingDegrees + flight.roll * 0.35f + 360f) % 360f
-            flight.verticalSpeed = flight.pitch * 1800f
-        }
+        val now = System.nanoTime()
+        val dt = if (lastFrameNanos == 0L) 0.016f else ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
+        lastFrameNanos = now
+        flight.update(dt)
+        frame += dt
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         GLES30.glUseProgram(program)
-        drawBox(0f, -1.7f, -3f, 38f, 0.12f, 32f, floatArrayOf(0.12f,0.38f,0.25f,1f))
-        drawBox(0f, -1.58f, -2.5f, 4.8f, 0.08f, 28f, floatArrayOf(0.18f,0.20f,0.22f,1f))
-        drawBox(0f, -1.52f, -2.5f, 0.12f, 0.02f, 28f, floatArrayOf(0.92f,0.82f,0.35f,1f))
+        drawScenery()
         drawAircraft()
+    }
+
+    private fun drawScenery() {
+        drawingWorld = true
+        val groundY = -1.7f
+        val scroll = (flight.distanceMeters * 0.075f) % 8f
+        val green = floatArrayOf(0.12f,0.38f,0.25f,1f)
+        val asphalt = floatArrayOf(0.16f,0.18f,0.20f,1f)
+        drawBox(0f, groundY, -10f, 90f, 0.18f, 100f, green)
+        drawBox(0f, groundY+0.10f, -5f, 7.5f, 0.12f, 66f, asphalt)
+        drawBox(0f, groundY+0.17f, -5f, 0.16f, 0.025f, 65f, floatArrayOf(0.94f,0.84f,0.48f,1f))
+        for (i in 0..9) {
+            val z = -36f + i*7.5f + scroll
+            drawBox(0f, groundY+0.18f, z, 0.24f, 0.025f, 3.1f, floatArrayOf(0.96f,0.96f,0.91f,1f))
+        }
+        drawBox(-10f, groundY+0.65f, -24f, 8f, 1.2f, 7f, floatArrayOf(0.68f,0.72f,0.75f,1f))
+        drawBox(-10f, groundY+1.35f, -24f, 8.2f, 0.25f, 7.2f, floatArrayOf(0.24f,0.31f,0.38f,1f))
+        drawBox(-16f, groundY+0.8f, -20f, 1.5f, 1.6f, 1.5f, floatArrayOf(0.72f,0.74f,0.76f,1f))
+        drawBox(-16f, groundY+1.8f, -20f, 2.0f, 0.45f, 2.0f, floatArrayOf(0.18f,0.55f,0.68f,1f))
+        drawBox(11f, groundY+0.7f, -28f, 9f, 1.4f, 8f, floatArrayOf(0.64f,0.67f,0.69f,1f))
+        drawBox(11f, groundY+1.48f, -28f, 9.2f, 0.18f, 8.2f, floatArrayOf(0.20f,0.28f,0.35f,1f))
+        for (i in 0..7) {
+            val x = -34f + i*9f
+            drawBox(x, groundY+2.2f, -48f, 8f, 4.5f+(i%3), 7f, floatArrayOf(0.17f,0.34f,0.26f,1f))
+            val tx = if (i%2==0) -24f else 24f
+            val tz = -12f - i*5f
+            drawBox(tx, groundY+0.7f, tz, 0.32f, 1.4f, 0.32f, floatArrayOf(0.31f,0.20f,0.12f,1f))
+            drawBox(tx, groundY+1.65f, tz, 1.5f, 1.4f, 1.5f, floatArrayOf(0.08f,0.35f,0.19f,1f))
+        }
+        drawingWorld = false
     }
 
     private fun drawAircraft() {
@@ -113,6 +141,9 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         if (drawingAircraft) {
             Matrix.rotateM(model, 0, Math.toDegrees(flight.roll.toDouble()).toFloat(), 0f, 0f, 1f)
             Matrix.rotateM(model, 0, Math.toDegrees(flight.pitch.toDouble()).toFloat(), 1f, 0f, 0f)
+        }
+        if (drawingWorld) {
+            Matrix.translateM(model, 0, 0f, -flight.altitudeFeet / 1150f, (flight.distanceMeters * 0.075f) % 8f)
         }
         Matrix.multiplyMM(mvp, 0, view, 0, model, 0)
         val finalMvp = FloatArray(16)
