@@ -141,7 +141,9 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         val w = width / scale
         val h = height / scale
         if (event.action == MotionEvent.ACTION_DOWN) {
-            if (y in 175f..218f && x > w-125f) {\n                flight.cameraMode = (flight.cameraMode+1)%2\n            } else if (y > h-58f && x > w-278f) {
+            if (y in 175f..218f && x > w-125f) {
+                flight.cameraMode = (flight.cameraMode+1)%2
+            } else if (y > h-58f && x > w-278f) {
                 when {
                     x > w-140f -> flight.paused = !flight.paused
                     x > w-205f -> flight.gearDown = !flight.gearDown
