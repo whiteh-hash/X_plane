@@ -9,27 +9,46 @@ import android.opengl.GLSurfaceView
 class MainActivity : Activity() {
     private lateinit var surface: GLSurfaceView
     private lateinit var hud: ProHudView
+    private lateinit var menu: HangarMenuView
     private val flightState = FlightState()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    @Suppress("DEPRECATION")
+    private fun immersiveMode() {
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         )
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        immersiveMode()
+        flightState.paused = true
         surface = GLSurfaceView(this).apply {
             setEGLContextClientVersion(3)
             setRenderer(FlightRenderer(flightState))
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
             preserveEGLContextOnPause = true
         }
-        hud = ProHudView(this, flightState)
+        hud = ProHudView(this, flightState).apply { visibility = View.GONE }
+        menu = HangarMenuView(this, flightState) {
+            flightState.resetFlight()
+            flightState.paused = false
+            hud.visibility = View.VISIBLE
+            menu.visibility = View.GONE
+        }
         val root = FrameLayout(this)
         root.addView(surface, FrameLayout.LayoutParams(-1, -1))
         root.addView(hud, FrameLayout.LayoutParams(-1, -1))
+        root.addView(menu, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+    }
 
+    @Suppress("DEPRECATION")
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if(hasFocus) immersiveMode()
     }
 
     override fun onResume() { super.onResume(); surface.onResume() }
