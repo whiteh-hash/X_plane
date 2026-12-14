@@ -17,7 +17,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Fetch verified CC0 aircraft models
+      - name: Fetch verified CC0 flight and scenery models
         run: |
           mkdir -p app/src/main/assets/aircraft
           curl --fail --location --retry 3 --retry-delay 2 https://cdn.mint.gg/owned-artifacts/bb1f5617d524125352d09a9f1883c434d0cd2de45f6b2ed1c8b3ee44b00ee15b -o app/src/main/assets/aircraft/high-wing-bush-plane.glb
