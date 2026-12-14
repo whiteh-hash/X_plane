@@ -11,7 +11,7 @@ class FlightState {
     @Volatile var paused: Boolean = false
     @Volatile var indicatedAirspeed: Float = 0f
     @Volatile var altitudeFeet: Float = 0f
-    @Volatile var headingDegrees: Float = 87f
+    @Volatile var headingDegrees: Float = 8f
     @Volatile var verticalSpeed: Float = 0f
     @Volatile var distanceMeters: Float = 0f
     @Volatile var phase: String = "PARKED"
