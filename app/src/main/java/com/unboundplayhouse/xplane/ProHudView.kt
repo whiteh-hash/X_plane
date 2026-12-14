@@ -108,30 +108,46 @@ class ProHudView(context: Context, private val flight: FlightState) : View(conte
         c.drawCircle(cx,cy,13f,p); c.drawLine(cx-24f,cy,cx-8f,cy,p); c.drawLine(cx+8f,cy,cx+24f,cy,p)
         p.color=amber; c.drawLine(cx-7f,cy,cx+7f,cy,p); p.style=Paint.Style.FILL
     }
-    private fun drawHaitiMap(c:Canvas,x:Float,y:Float,w:Float,h:Float) {
-        val path=Path().apply {
-            moveTo(x+w*.03f,y+h*.52f); lineTo(x+w*.14f,y+h*.38f); lineTo(x+w*.29f,y+h*.31f)
-            lineTo(x+w*.44f,y+h*.21f); lineTo(x+w*.66f,y+h*.18f); lineTo(x+w*.84f,y+h*.27f)
-            lineTo(x+w*.97f,y+h*.43f); lineTo(x+w*.89f,y+h*.55f); lineTo(x+w*.77f,y+h*.57f)
-            lineTo(x+w*.65f,y+h*.67f); lineTo(x+w*.49f,y+h*.62f); lineTo(x+w*.38f,y+h*.77f)
-            lineTo(x+w*.27f,y+h*.94f); lineTo(x+w*.16f,y+h*.84f); lineTo(x+w*.20f,y+h*.68f)
-            lineTo(x+w*.11f,y+h*.62f); close()
+    private fun drawHaitiMap(c: Canvas, x: Float, y: Float, w: Float, h: Float) {
+        val mapLeft=x+12f
+        val mapWidth=w-24f
+        val path=Path()
+        val outline=HaitiMapData.mainland
+        for(i in outline.indices step 2) {
+            val px=mapLeft+outline[i]*mapWidth
+            val py=y+outline[i+1]*h
+            if(i==0) path.moveTo(px,py) else path.lineTo(px,py)
         }
-        p.color=Color.argb(45,40,220,142); c.drawPath(path,p)
-        p.color=Color.rgb(39,220,139); p.style=Paint.Style.STROKE; p.strokeWidth=2f; c.drawPath(path,p); p.style=Paint.Style.FILL
-        val places = listOf(Triple("PAP",.59f,.62f),Triple("CAP",.84f,.30f),Triple("GNA",.43f,.38f),Triple("JAK",.68f,.70f),Triple("CYA",.22f,.82f))
-        places.forEach { item ->
-            val px=x+w*item.second; val py=y+h*item.third
-            p.color=amber; c.drawCircle(px,py,3f,p); text(c,item.first,px+4f,py-4f,8f,Color.WHITE,true)
-        }
+        path.close()
+        p.color=Color.argb(52,40,220,142)
+        c.drawPath(path,p)
+        p.color=Color.rgb(39,220,139)
+        p.style=Paint.Style.STROKE; p.strokeWidth=2f
+        c.drawPath(path,p); p.style=Paint.Style.FILL
+
+        val pap=HaitiMapData.places.first { it.code=="PAP" }
+        val cap=HaitiMapData.places.first { it.code=="CAP" }
+        val papX=HaitiMapData.projectX(pap.lon,mapLeft,mapWidth)
+        val papY=HaitiMapData.projectY(pap.lat,y,h)
+        val capX=HaitiMapData.projectX(cap.lon,mapLeft,mapWidth)
+        val capY=HaitiMapData.projectY(cap.lat,y,h)
         p.color=amber; p.style=Paint.Style.STROKE; p.strokeWidth=1.5f
-        c.drawLine(x+w*.59f,y+h*.62f,x+w*.84f,y+h*.30f,p)
+        c.drawLine(papX,papY,capX,capY,p)
         p.style=Paint.Style.FILL
+
+        HaitiMapData.places.forEach { place ->
+            val px=HaitiMapData.projectX(place.lon,mapLeft,mapWidth)
+            val py=HaitiMapData.projectY(place.lat,y,h)
+            p.color=amber; c.drawCircle(px,py,2.7f,p)
+            val label=if(place.code=="PAP") "PAP" else if(place.code=="CAP") "CAP" else place.code
+            text(c,label,px+4f,py-3f,7f,Color.WHITE,true)
+        }
         val progress=(flight.distanceMeters/130000f).coerceIn(0f,1f)
-        val aircraftX=x+w*(.59f+(.84f-.59f)*progress)
-        val aircraftY=y+h*(.62f+(.30f-.62f)*progress)
-        p.color=Color.WHITE; c.drawCircle(aircraftX,aircraftY,4f,p)
-        p.color=cyan; c.drawCircle(aircraftX,aircraftY,6f,p)
+        val aircraftX=papX+(capX-papX)*progress
+        val aircraftY=papY+(capY-papY)*progress
+        p.color=Color.WHITE; c.drawCircle(aircraftX,aircraftY,3.8f,p)
+        p.color=cyan; p.style=Paint.Style.STROKE; p.strokeWidth=1.2f
+        c.drawCircle(aircraftX,aircraftY,6f,p); p.style=Paint.Style.FILL
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
