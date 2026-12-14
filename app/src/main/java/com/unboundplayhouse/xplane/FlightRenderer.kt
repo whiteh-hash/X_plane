@@ -218,6 +218,7 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         val scroll = (flight.distanceMeters * 0.075f) % 8f
         val asphalt = floatArrayOf(0.16f,0.18f,0.20f,1f)
         drawTerrain()
+        drawingWorld = true
         drawBox(0f, groundY+0.10f, -5f, 7.5f, 0.12f, 66f, asphalt)
         drawBox(0f, groundY+0.17f, -5f, 0.16f, 0.025f, 65f, floatArrayOf(0.94f,0.84f,0.48f,1f))
         for (i in 0..9) {
