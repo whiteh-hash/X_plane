@@ -15,6 +15,9 @@ class FlightState {
     @Volatile var gearDown: Boolean = true
     @Volatile var paused: Boolean = false
     @Volatile var indicatedAirspeed: Float = 0f
+    @Volatile var renderFps: Int = 0
+    @Volatile var heapUsedMb: Int = 0
+    @Volatile var frameTimeMs: Int = 0
     @Volatile var groundSpeedKnots: Float = 0f
     @Volatile var windSpeedKnots: Float = 8f
     @Volatile var windDirectionDegrees: Float = 110f
