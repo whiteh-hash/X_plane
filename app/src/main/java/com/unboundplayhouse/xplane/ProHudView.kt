@@ -30,6 +30,7 @@ class ProHudView(context: Context, private val flight: FlightState, private val 
         text(canvas, "GS " + flight.groundSpeedKnots.toInt() + " kt  HDG " + flight.headingDegrees.toInt() + "°  VS " + flight.verticalSpeed.toInt(), 34f, 84f, 11f, Color.LTGRAY)
         text(canvas, "FPS " + flight.renderFps + "   FRAME " + flight.frameTimeMs + " ms   HEAP " + flight.heapUsedMb + " MB", 34f, 96f, 9f, cyan)
         text(canvas, flight.phase, 374f, 39f, 12f, amber, true)
+        text(canvas, flight.modelDiagnostics.take(105), 390f, 56f, 8f, if(flight.modelDiagnostics.contains("Exception") || flight.modelDiagnostics.contains("failed")) Color.RED else cyan)
         drawPanel(canvas, w-258f, 16f, w-18f, 260f)
         text(canvas, "NAV DISPLAY  /  HAITI", w-242f, 40f, 13f, cyan, true)
         text(canvas, flight.currentMission.departureAirportCode + "  →  " + flight.currentMission.arrivalAirportCode, w-242f, 51f, 9f, amber, true)
