@@ -28,7 +28,7 @@ class FlightState {
         val lift = liftFactor * liftFactor * (0.45f + flapSetting * 0.12f)
         val canFly = indicatedAirspeed > 78f && !gearDown
         val verticalAcceleration = if (canFly) (lift + pitch * 1.9f - 0.48f) else -0.65f
-        verticalSpeed = (verticalSpeed + verticalAcceleration * dt * 60f).coerceIn(-2400f, 2600f)
+        verticalSpeed = (verticalSpeed + verticalAcceleration * dt * 420f).coerceIn(-2400f, 2600f)
         altitudeFeet = max(0f, altitudeFeet + verticalSpeed * dt / 60f)
         if (altitudeFeet <= 0f && verticalSpeed < 0f) {
             verticalSpeed = 0f
