@@ -29,7 +29,7 @@ class FlightState {
     @Volatile var overspeedWarning: Boolean = false
     @Volatile var landingScore: Int = 0
     @Volatile var cameraMode: Int = 0
-    @Volatile var selectedAircraft: Int = 0
+    @Volatile var selectedAircraft: Int = 2
     @Volatile var missionComplete: Boolean = false
     @Volatile var crash: Boolean = false
 
