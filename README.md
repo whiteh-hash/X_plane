@@ -1,5 +1,7 @@
 # X_plane — Haiti Flight Simulator
 
+**Version 0.3.0** · Android / Kotlin / OpenGL ES 3.0
+
 Android-native flight-simulator project by Unbound Playhouse. The current build is an actively developed playable prototype; it is not yet the finished realistic simulator.
 
 ## Implemented in the current source
