@@ -205,10 +205,11 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normals)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,terrainVertexCount)
         drawingWorld=false
-        cubeBuffer?.position(0)
-        GLES30.glVertexAttribPointer(positionHandle,3,GLES30.GL_FLOAT,false,12,cubeBuffer)
-        normalBuffer?.position(0)
-        GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normalBuffer)
+        val cube=cubeBuffer ?: return
+        val cubeNormals=normalBuffer ?: return
+        cube.position(0); cubeNormals.position(0)
+        GLES30.glVertexAttribPointer(positionHandle,3,GLES30.GL_FLOAT,false,12,cube)
+        GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,cubeNormals)
     }
 
     private fun drawScenery() {
