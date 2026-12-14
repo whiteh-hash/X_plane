@@ -16,6 +16,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
     private var terminalModel: GlbModel? = null
     private var towerModel: GlbModel? = null
     private var palmTreeModel: GlbModel? = null
+    private var cockpitModel: GlbModel? = null
     private var program = 0
     private var positionHandle = 0
     private var colorHandle = 0
@@ -115,6 +116,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         terminalModel = try { GlbModel(context,"aircraft/airport-terminal.glb") } catch (_:Exception) { null }
         towerModel = try { GlbModel(context,"aircraft/airport-control-tower.glb") } catch (_:Exception) { null }
         palmTreeModel = try { GlbModel(context,"aircraft/palm-tree.glb") } catch (_:Exception) { null }
+        cockpitModel = try { GlbModel(context,"aircraft/airliner-cockpit.glb") } catch (_:Exception) { null }
     }
 
     private fun compile(type: Int, source: String): Int {
@@ -150,7 +152,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
         }
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         if (flight.cameraMode == 1) {
-            Matrix.setLookAtM(view,0,0f,0.34f,0.72f,0f,0.30f,24f,0f,1f,0f)
+            Matrix.setLookAtM(view,0,0f,1.0f,2.5f,0f,1.0f,-20f,0f,1f,0f)
         } else {
             Matrix.setLookAtM(view,0,0f,3.0f,8.5f,0f,0f,0f,0f,1f,0f)
         }
@@ -179,6 +181,8 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
             }
             val model=activeAircraftModel
             if(model!=null) model.draw(flight,view,projection) else drawAircraft()
+        } else {
+            cockpitModel?.drawCockpit(view,projection)
         }
         GLES30.glDisableVertexAttribArray(normalHandle)
         GLES30.glDisableVertexAttribArray(positionHandle)
@@ -389,6 +393,7 @@ class FlightRenderer(private val context: Context, private val flight: FlightSta
     private fun drawBox(x: Float, y: Float, z: Float, sx: Float, sy: Float, sz: Float, rgba: FloatArray) {
         Matrix.setIdentityM(model, 0)
         if (drawingAircraft) {
+            Matrix.rotateM(model, 0, 180f + flight.headingDegrees - 8f, 0f, 1f, 0f)
             Matrix.rotateM(model, 0, Math.toDegrees(flight.roll.toDouble()).toFloat(), 0f, 0f, 1f)
             Matrix.rotateM(model, 0, Math.toDegrees(flight.pitch.toDouble()).toFloat(), 1f, 0f, 0f)
         }
