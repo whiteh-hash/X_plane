@@ -17,6 +17,9 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
     private var modelHandle = 0
     private var normalHandle = 0
     private var normalBuffer: FloatBuffer? = null
+    private var terrainBuffer: FloatBuffer? = null
+    private var terrainNormals: FloatBuffer? = null
+    private var terrainVertexCount = 0
     private val projection = FloatArray(16)
     private val view = FloatArray(16)
     private val model = FloatArray(16)
@@ -96,6 +99,8 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         }
         normalBuffer = ByteBuffer.allocateDirect(cubeNormals.size*4)
             .order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(cubeNormals); position(0) }
+        buildTerrainMesh()
+
         Matrix.setLookAtM(view, 0, 0f, 3.0f, 8.5f, 0f, 0f, 0f, 0f, 1f, 0f)
     }
 
@@ -140,13 +145,78 @@ class FlightRenderer(private val flight: FlightState) : GLSurfaceView.Renderer {
         GLES30.glDisableVertexAttribArray(positionHandle)
     }
 
+    private fun terrainHeight(x: Float, z: Float): Float {
+        val runwayZone = kotlin.math.abs(x) < 8f && z in -52f..34f
+        if (runwayZone) return -1.7f
+        val broad = kotlin.math.sin(x*0.055f)*kotlin.math.cos(z*0.047f)*3.8f
+        val ridge = kotlin.math.sin((x+z)*0.105f)*1.35f
+        val detail = kotlin.math.cos(x*0.19f+z*0.08f)*0.42f
+        val fade = (kotlin.math.abs(x)-7f).coerceAtLeast(0f).coerceAtMost(1f)
+        return -1.7f + (broad+ridge+detail)*fade
+    }
+
+    private fun buildTerrainMesh() {
+        val segmentsX=49
+        val segmentsZ=49
+        val minX=-90f; val maxX=90f; val minZ=-105f; val maxZ=65f
+        val vertices=FloatArray((segmentsX-1)*(segmentsZ-1)*6*3)
+        val normals=FloatArray(vertices.size)
+        var cursor=0
+        fun emit(x:Float,z:Float) {
+            val y=terrainHeight(x,z)
+            val dx=(terrainHeight(x+0.25f,z)-terrainHeight(x-0.25f,z))*2f
+            val dz=(terrainHeight(x,z+0.25f)-terrainHeight(x,z-0.25f))*2f
+            val length=kotlin.math.sqrt(dx*dx+1f+dz*dz)
+            vertices[cursor]=x; vertices[cursor+1]=y; vertices[cursor+2]=z
+            normals[cursor]= -dx/length; normals[cursor+1]=1f/length; normals[cursor+2]= -dz/length
+            cursor+=3
+        }
+        for(row in 0 until segmentsZ-1) {
+            val z0=minZ+(maxZ-minZ)*row/(segmentsZ-1)
+            val z1=minZ+(maxZ-minZ)*(row+1)/(segmentsZ-1)
+            for(col in 0 until segmentsX-1) {
+                val x0=minX+(maxX-minX)*col/(segmentsX-1)
+                val x1=minX+(maxX-minX)*(col+1)/(segmentsX-1)
+                emit(x0,z0); emit(x1,z0); emit(x1,z1)
+                emit(x0,z0); emit(x1,z1); emit(x0,z1)
+            }
+        }
+        terrainVertexCount=vertices.size/3
+        terrainBuffer=ByteBuffer.allocateDirect(vertices.size*4).order(ByteOrder.nativeOrder())
+            .asFloatBuffer().apply { put(vertices); position(0) }
+        terrainNormals=ByteBuffer.allocateDirect(normals.size*4).order(ByteOrder.nativeOrder())
+            .asFloatBuffer().apply { put(normals); position(0) }
+    }
+
+    private fun drawTerrain() {
+        val vertices=terrainBuffer ?: return
+        val normals=terrainNormals ?: return
+        drawingWorld=true
+        Matrix.setIdentityM(model,0)
+        Matrix.rotateM(model,0,8f-flight.headingDegrees,0f,1f,0f)
+        Matrix.translateM(model,0,0f,-flight.altitudeFeet/1150f,(flight.distanceMeters*0.075f)%8f)
+        Matrix.multiplyMM(viewModel,0,view,0,model,0)
+        Matrix.multiplyMM(mvp,0,projection,0,viewModel,0)
+        GLES30.glUniformMatrix4fv(mvpHandle,1,false,mvp,0)
+        GLES30.glUniformMatrix4fv(modelHandle,1,false,model,0)
+        GLES30.glUniform4f(colorHandle,0.16f,0.34f,0.22f,1f)
+        vertices.position(0); normals.position(0)
+        GLES30.glVertexAttribPointer(positionHandle,3,GLES30.GL_FLOAT,false,12,vertices)
+        GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normals)
+        GLES30.glDrawArrays(GLES30.GL_TRIANGLES,0,terrainVertexCount)
+        drawingWorld=false
+        cubeBuffer?.position(0)
+        GLES30.glVertexAttribPointer(positionHandle,3,GLES30.GL_FLOAT,false,12,cubeBuffer)
+        normalBuffer?.position(0)
+        GLES30.glVertexAttribPointer(normalHandle,3,GLES30.GL_FLOAT,false,12,normalBuffer)
+    }
+
     private fun drawScenery() {
         drawingWorld = true
         val groundY = -1.7f
         val scroll = (flight.distanceMeters * 0.075f) % 8f
-        val green = floatArrayOf(0.12f,0.38f,0.25f,1f)
         val asphalt = floatArrayOf(0.16f,0.18f,0.20f,1f)
-        drawBox(0f, groundY, -10f, 90f, 0.18f, 100f, green)
+        drawTerrain()
         drawBox(0f, groundY+0.10f, -5f, 7.5f, 0.12f, 66f, asphalt)
         drawBox(0f, groundY+0.17f, -5f, 0.16f, 0.025f, 65f, floatArrayOf(0.94f,0.84f,0.48f,1f))
         for (i in 0..9) {
